@@ -73,9 +73,9 @@ box(FX+1.55,FX+1.72,.5,1.6,FZ+.5,FZ+.67,R.bam);box(FX+.95,FX+1.75,1.3,1.44,FZ+.5
 box(10,12.6,0,.7,19.1,19.65,R.counter,R.plank);block(10,12,18,19);
 quad(V,[[9.8,2.25,19.3],[12.8,2.25,19.3],[12.8,2.8,17.8],[9.8,2.8,17.8]],[0,.94,.33],R.awning);for(const x of[9.95,12.55])for(const z of[17.95,19.15])box(x,x+.1,0,z<19?2.7:2.25,z,z+.1,R.wood);
 box(13.3,14.1,0,.8,18.6,19.4,R.crate);box(13.45,14,.8,1.35,18.7,19.25,R.crate);block(13,13,18,19);
-const lamps=[[11.2,14.3,0],[21.4,14.6,1],[21.6,18.5,0],[28.2,15.4,1],[14.5,22.3,0],[9.2,15.4,1]]; // x, z, paper lantern?
+const lamps=[[11.2,14.3,0],[21.4,14.6,1],[22.4,18.7,0],[28.2,15.4,1],[14.5,22.3,0],[9.2,15.4,1]]; // x, z, paper lantern?
 for(const[x,z,p]of lamps){card(V,x,0,z,p?'chochin':'lamp');solid[(z|0)*W+(x|0)]=1}
-const CF=[30.5,21];card(V,CF[0],0,CF[1],'logs');card(V,33.4,0,20.2,'jizo');card(V,28.9,0,19.3,'parasol');block(27,30,19,19);block(30,30,20,21);block(32,34,20,20);
+const CF=[30.5,21];card(V,CF[0],0,CF[1],'logs');card(V,28.8,0,19.6,'jizo');card(V,31.3,0,14.1,'parasol');block(27,30,19,19);block(30,30,20,21);block(30,32,14,14);
 card(V,13.6,0,14.0,'w_board');card(V,22.45,0,12.2,'sake');card(V,22.45,1,12.19,'sake');card(V,22.6,0,12.9,'sake');card(V,9.5,0,12.8,'barrel');
 card(V,12.6,.05,23.6,'kakashi');card(V,20.4,.05,23.1,'kakashi');
 for(const[a,b,c,d]of PAD){const n=Math.ceil((c-a-.7)/2);for(let z=b+.6,i=0;z<d-.3;z+=.62,i++)for(let q=0;q<n;q++)card(V,a+1.35+q*(c-a-2.7)/(n-1),.02,z+q*.004,'rice'+(i&1),.02);
@@ -83,7 +83,7 @@ for(const[a,b,c,d]of PAD){const n=Math.ceil((c-a-.7)/2);for(let z=b+.6,i=0;z<d-.
 // foliage scatter
 const TR=[],free=(x,z)=>!inHouse(x|0,z|0)&&!river(x|0,z|0)&&pathDist(x,z)>.9&&padIn(x,z)<-.25;
 const tree=(x,z,n,s=1)=>{TR.push([x,z]);card(V,x,H(x|0,z|0),z,n,.06,(x*7|0)&1);if(H(x|0,z|0)<.5)solid[(z|0)*W+(x|0)]=1};
-tree(12.9,15.2,'peach');tree(27.9,13.2,'peach');tree(7.6,12.2,'oak');block(17,22,20,20);tree(35.2,18.9,'oak2');
+tree(12.9,15.2,'peach');tree(27.9,13.2,'peach');tree(7.6,12.2,'oak');block(17,22,20,20);tree(36.5,18.9,'oak2');
 for(let i=0;i<900;i++){const x=rnd()*W,z=rnd()*D,h=H(x|0,z|0),side=x<7.5||x>35,front=z>27.6,top=z<7.4;
   if(!free(x,z)||!(side||front||top))continue;if(front&&!side&&(rnd()>.3||Math.abs(x-16)<3))continue;
   if(top&&(z%4>3.4||houses.some(o=>0)))continue;

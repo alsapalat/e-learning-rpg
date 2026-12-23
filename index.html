@@ -23,9 +23,10 @@
   <noscript>This game needs JavaScript. Please turn it on and reload.</noscript>
 </section>
 <main id="stage">
-  <canvas id="view" tabindex="0" aria-label="Pixel-art village. Tap the ground or use arrow keys to walk."></canvas>
+  <canvas id="view" tabindex="0" aria-label="Pixel-art village. Tap the ground, slide the circle or use arrow keys to walk."></canvas>
   <span class="tag" id="tagL">Flat sprites</span><span class="tag" id="tagR">Shaded</span>
   <button id="cut" role="slider" aria-label="Compare flat and shaded" aria-valuemin="0" aria-valuemax="100"></button>
+  <div id="stick" hidden aria-hidden="true"><i></i></div>
   <div id="bubs"></div>
 </main>
 <header id="hud" hidden>

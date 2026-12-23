@@ -68,17 +68,24 @@ function route(x0,z0,x1,z1){const w=WD.W,d=WD.D,id=(x,z)=>z*w+x,from=new Int32Ar
   for(let i=0;i<q.length;i++){const[x,z]=q[i],e=Math.hypot(x+.5-x1,z+.5-z1);if(e<bd){bd=e;best=q[i]}const h=WD.heightAt(x+.5,z+.5);
     for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Q=z+b;if(!free(X,Q)||from[id(X,Q)]!==-2||Math.abs(WD.heightAt(X+.5,Q+.5)-h)>.8)continue;from[id(X,Q)]=id(x,z);q.push([X,Q])}}
   const o=[];let k=id(...best);while(from[k]>=0){o.push([k%w+.5,(k/w|0)+.5]);k=from[k]}o.reverse();if(bd<.75&&WD.can(x1,z1,WD.heightAt(x1,z1)))o.push([x1,z1]);return o}
-function go(x,z,cb){hero.path=route(hero.x,hero.z,x,z);hero.cb=cb||null;hero.stuck=0;if(!hero.path.length)arrive()}
+function go(x,z,cb){dropStick();hero.path=route(hero.x,hero.z,x,z);hero.cb=cb||null;hero.stuck=0;if(!hero.path.length)arrive()}
+// on-screen stick: x, y is the direction and m the speed (0 to 1). It rests bottom left, and comes to the thumb anywhere in the lower part of the screen
+const stick={id:null,x:0,y:0,m:0,ox:0,oy:0},RAD=48,REST=[84,84];
+const dropStick=()=>{stick.id=null;stick.m=0;const e=$('stick');e.classList.remove('on');e.style.transform=e.firstElementChild.style.transform=''};
+const holdStick=(id,x,y)=>{const b=cv.getBoundingClientRect(),e=$('stick');hero.path=[];hero.cb=null;Object.assign(stick,{id,ox:x,oy:y,m:0});e.classList.add('on');e.style.transform=`translate(${x-b.left-REST[0]}px,${y-b.bottom+REST[1]}px)`};
+const pullStick=(x,y)=>{const dx=x-stick.ox,dy=y-stick.oy,l=Math.hypot(dx,dy),k=Math.min(1,RAD/(l||1)),p=Math.min(1,l/RAD);stick.m=p<.2?0:.4+.6*(p-.2)/.8;stick.x=dx/(l||1);stick.y=dy/(l||1);$('stick').firstElementChild.style.transform=`translate(${dx*k}px,${dy*k}px)`};
 function step(dt){
   let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),dz=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);
-  if(ENG.busy)dx=dz=0;
+  if(ENG.busy){dx=dz=0;if(stick.id!==null)dropStick()}
+  let sp=1;if(!dx&&!dz&&stick.m){dx=stick.x;dz=stick.y;sp=stick.m}
+  const hid=ENG.busy||$('hud').hidden;if($('stick').hidden!==hid)$('stick').hidden=hid;
   if(dx||dz){hero.path=[];hero.cb=null}else if(hero.path.length){while(hero.path.length>1&&clear(hero.path[1]))hero.path.shift();
     dx=hero.path[0][0]-hero.x;dz=hero.path[0][1]-hero.z;if(Math.hypot(dx,dz)<.12){hero.path.shift();dx=dz=0;if(!hero.path.length)arrive()}}
   const l=Math.hypot(dx,dz);let mv=0;
-  if(l){dx/=l;dz/=l;hero.dir=DIR[Math.round(Math.atan2(-dx,dz)/(Math.PI/4))&7];const v=4.1*dt;
+  if(l){dx/=l;dz/=l;hero.dir=DIR[Math.round(Math.atan2(-dx,dz)/(Math.PI/4))&7];const v=4.1*dt*sp;
     for(const[a,b]of[[dx,0],[0,dz]])if(WD.can(hero.x+a*v,hero.z+b*v,hero.y)){if(Math.abs(a+b)>.05)mv=1;hero.x+=a*v;hero.z+=b*v}
     if(!mv&&hero.path.length&&(hero.stuck=(hero.stuck||0)+dt)>.3){hero.path=[];hero.stuck=0;arrive()}else if(mv)hero.stuck=0}
-  hero.mv=mv;hero.walk=mv?hero.walk+dt*8:0;const hy=WD.heightAt(hero.x,hero.z);hero.y+=(hy-hero.y)*Math.min(1,dt*18);
+  hero.mv=mv;hero.walk=mv?hero.walk+dt*(3+5*sp):0;const hy=WD.heightAt(hero.x,hero.z);hero.y+=(hy-hero.y)*Math.min(1,dt*18);
   ENG.onStep&&ENG.onStep(dt);
   const k=1-Math.exp(-dt*3.2);const to=goal();for(const p in env)env[p]=lerp(env[p],to[p],k);env.L=n3(env.L);
   const kc=1-Math.exp(-dt*5);camGoal().forEach((v,i)=>cam[i]+=(v-cam[i])*kc);
@@ -93,7 +100,7 @@ function actors(){const o=[],blink=p=>(time+p)%2.52>2.4?1:0,ft=1/PP;
   // walk = columns 3-6 at 8 fps; idle = open 2.4 s, blink 0.12 s
   card(o,hero.x,hero.y-ft,hero.z,'hero_'+hero.dir+(hero.mv?2+(hero.walk|0)%4:blink(0)));
   for(const n of WD.npcs){if(n.hide)continue;const go=n.go;card(o,n.x,WD.heightAt(n.x,n.z)-ft+(n.hop?Math.abs(Math.sin(time*7))*.25:0),n.z,n.n+'_'+n.dir+(go?2+(time*6|0)%4:blink(n.x)))}
-  const vil=WD===VILLAGE;if(vil){card(o,22.4,0,19.3,'cat'+blink(1.1));card(o,30.9,0,14.4,'cat'+blink(.4),0,1);card(o,CF[0],.2,CF[1]+.04,'fire'+((calm?0:time*9|0)%4));}
+  const vil=WD===VILLAGE;if(vil){card(o,16.75,0,20.7,'cat'+blink(1.1));card(o,33.6,0,14.6,'cat'+blink(.4),0,1);card(o,CF[0],.2,CF[1]+.04,'fire'+((calm?0:time*9|0)%4));}
   const bit=(x,y,z,s,c)=>quad(o,[[x,y,z],[x,y,z],[x,y+s*2,z],[x,y+s*2,z]],c,R.dot,4,[1,1,1,1],[0,0,1,1],[-s,s,s,-s]);
   const nt=S.time==='night',t=calm?2:time;
   // season in the air: petals, fireflies or pollen, leaves, snow
@@ -140,9 +147,14 @@ function render(){
 }
 // pointer: walk to the ground point under the finger
 const ground=e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*2-1,y=1-(e.clientY-b.top)/b.height*2,m=M.IVP,u=z=>{const o=[0,1,2,3].map(r=>m[r]*x+m[4+r]*y+m[8+r]*z+m[12+r]);return o.slice(0,3).map(v=>v/o[3])},a=u(-1),c=u(1),t=(a[1]-hero.y)/(a[1]-c[1]);return[a[0]+(c[0]-a[0])*t,a[2]+(c[2]-a[2])*t]};
-let down=0;const aim=e=>{if(ENG.busy)return;const g=ground(e);go(...g)};cv.addEventListener('pointerdown',e=>{down=1;cv.setPointerCapture(e.pointerId);aim(e)});cv.addEventListener('pointermove',e=>{const n=performance.now();if(down&&n-down>140){down=n;aim(e)}});for(const k of['pointerup','pointercancel'])cv.addEventListener(k,()=>down=0);
+// Upper part: walk to the finger. On the circle: steer. Lower part: a tap walks there, a slide brings the circle to the thumb.
+let down=0,low=null;const aim=e=>{if(ENG.busy)return;const g=ground(e);go(...g)};
+cv.addEventListener('pointerdown',e=>{if(ENG.busy||stick.id!==null||low||down||e.button>0)return;cv.setPointerCapture(e.pointerId);const b=cv.getBoundingClientRect(),x=e.clientX,y=e.clientY,cx=b.left+REST[0],cy=b.bottom-REST[1];
+  if(Math.hypot(x-cx,y-cy)<68){holdStick(e.pointerId,cx,cy);pullStick(x,y)}else if(y>b.top+b.height*.6)low={id:e.pointerId,x,y};else{down=performance.now();aim(e)}});
+cv.addEventListener('pointermove',e=>{if(stick.id===e.pointerId)return pullStick(e.clientX,e.clientY);if(low&&low.id===e.pointerId){if(!ENG.busy&&Math.hypot(e.clientX-low.x,e.clientY-low.y)>10){holdStick(low.id,low.x,low.y);low=null;pullStick(e.clientX,e.clientY)}return}const n=performance.now();if(down&&n-down>140){down=n;aim(e)}});
+for(const k of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(k,e=>{if(stick.id===e.pointerId)dropStick();else if(low&&low.id===e.pointerId){low=null;if(k==='pointerup')aim(e)}else if(stick.id===null)down=0});
 const kn=e=>e.key.length===1?e.key.toLowerCase():e.key;
-addEventListener('keydown',e=>{if(e.target.matches('input,#cut')||e.ctrlKey||e.metaKey||ENG.busy)return;const k=kn(e);if(/^(Arrow.*|[wasd])$/.test(k)){keys[k]=1;e.preventDefault()}});addEventListener('keyup',e=>delete keys[kn(e)]);addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
+addEventListener('keydown',e=>{if(e.target.matches('input,#cut')||e.ctrlKey||e.metaKey||ENG.busy)return;const k=kn(e);if(/^(Arrow.*|[wasd])$/.test(k)){keys[k]=1;e.preventDefault()}});addEventListener('keyup',e=>delete keys[kn(e)]);addEventListener('blur',()=>{dropStick();for(const k in keys)delete keys[k]});
 // divider
 const cut=$('cut');const setCut=v=>{S.cut=Math.max(0,Math.min(1,v));ui()};let cd=false;
 cut.addEventListener('pointerdown',e=>{cd=true;cut.setPointerCapture(e.pointerId)});cut.addEventListener('pointermove',e=>{if(!cd)return;const b=cv.getBoundingClientRect();setCut((e.clientX-b.left)/b.width)});for(const k of['pointerup','pointercancel'])cut.addEventListener(k,()=>cd=false);

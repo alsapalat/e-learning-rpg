@@ -31,7 +31,7 @@ const LOADER=(()=>{
       await paintAll(p=>set(.6+.25*p,'Painting the village…'));
       // 4. shaders and game code: to 95%
       set(.86,'Lighting the lanterns…');await rest();await script('js/engine.js');if(dead)return;
-      set(.92,'Waking the villagers…');await rest();await script('js/check.js');await script('js/game.js');
+      set(.92,'Waking the villagers…');await rest();await script('js/check.js');await script('js/tutorial.js');await script('js/game.js');
       // 5. first frame, drawn behind this screen so play starts smoothly
       set(.96,'Warming the kettle…');await rest();startEngine();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
       set(1,'Ready!');await new Promise(r=>setTimeout(r,350));if(dead)return;

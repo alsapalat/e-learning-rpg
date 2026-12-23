@@ -74,5 +74,41 @@
         "ring-the-bell"
       ]
     }
-  ]
+  ],
+  "town": {
+    "title": "Meet the town",
+    "text": "You are new here, and *everyone* needs your help!",
+    "people": [
+      {
+        "face": "face_shop",
+        "name": "Mugi",
+        "text": "Runs the *tea stall*. Always cooking."
+      },
+      {
+        "face": "face_kid",
+        "name": "Koto",
+        "text": "Loves *riddles*. A bit scared of the dark."
+      },
+      {
+        "face": "face_miko",
+        "name": "Shio",
+        "text": "Looks after the *shrine* and the lanterns."
+      },
+      {
+        "face": "face_farmer",
+        "name": "Tago",
+        "text": "Grows *rice* and likes to build things."
+      },
+      {
+        "face": "face_guest",
+        "name": "Grandpa Kuma",
+        "text": "A *traveller* with a very big bell."
+      },
+      {
+        "face": "pip0",
+        "name": "Pip",
+        "text": "A tiny *helper* who explains things."
+      }
+    ]
+  }
 }

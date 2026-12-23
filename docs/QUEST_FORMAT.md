@@ -46,6 +46,8 @@ Every step takes `id`, `goal` and `help`. The help note shows `help` as the how-
 
 **Places:** `gate`, `well`, `table`, `board`, `pan`, `kettle`, `lantern`, `stall`, `farlamp`, `shrine`, `garden`, `westroad`, `bridge`, `eastroad`, `tower`. The gate and table are fixed to `explore` and `craft`; use the others for `at`.
 
+**Placing people:** set `stand`, where the player talks, about 1.15 to the side of the person and 0.4 in front, so neither covers the other. Keep people out from behind the stall roof (x 9.8 to 12.8, z 13.5 to 19).
+
 **Limits:** gather at most 4 kinds of item plus 1 guarded item, and offer up to 6 secret items.
 
 ## Labs

@@ -29,6 +29,7 @@ There is no build step and nothing to install.
 | `js/labs/` | Hands-on puzzles, one file each. `circuit.js` solves real circuits. `forces.js` has sleds, seesaws, ramps and chain machines |
 | `js/loader.js` | Loads everything before play starts |
 | `js/game.js` | Quest steps, minigames, crafting and rewards |
+| `js/tutorial.js` | The three how-to-play pages. The people on page 3 are in `quests/course.json` under `town` |
 | `js/engine.js`, `js/shaders.js` | WebGL 2 renderer and HD-2D effects |
 | `js/art.js`, `js/world.js` | Scenery painted in code, and the village map |
 | `tools/check.js` | Quest checker |

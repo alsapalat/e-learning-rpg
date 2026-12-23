@@ -36,22 +36,22 @@
    "z": 14.4,
    "dir": "s",
    "stand": [
-    20,
-    15.4
+    18.75,
+    14.8
    ],
    "idle": "The whole village can see again, thanks to you!"
   },
   "kid": {
    "name": "Koto",
-   "x": 15.4,
+   "x": 16.2,
    "z": 15.7,
    "dir": "s",
    "stand": [
-    15.5,
-    16.6
+    15.1,
+    16.1
    ],
    "wander": [
-    14.6,
+    15.4,
     17.2
    ],
    "idle": "I am not scared of the dark. Well, maybe a little."
@@ -62,8 +62,8 @@
    "z": 18.8,
    "dir": "s",
    "stand": [
-    11.4,
-    20.4
+    12.6,
+    20.35
    ],
    "idle": "Now I can see what I am cooking!"
   },
@@ -73,8 +73,8 @@
    "z": 21.5,
    "dir": "e",
    "stand": [
-    29.2,
-    22.1
+    28.1,
+    21.3
    ],
    "idle": "That storm was a big one. My rice is fine, though."
   },
