@@ -1,0 +1,44 @@
+{
+  "title": "Neko noodle quest",
+  "tagline": "A cooking adventure in a snowy village",
+  "nicknames": [
+    "Mochi",
+    "Pixel",
+    "Nori",
+    "Biscuit",
+    "Tofu",
+    "Comet",
+    "Pepper",
+    "Kiki"
+  ],
+  "ranks": [
+    [
+      0,
+      "Apprentice"
+    ],
+    [
+      150,
+      "Little chef"
+    ],
+    [
+      400,
+      "Master chef"
+    ]
+  ],
+  "points": {
+    "stamp": 20,
+    "star": 20,
+    "pickup": 2,
+    "chest": 10
+  },
+  "coins": {
+    "quest": 20,
+    "chest": 10
+  },
+  "soon": [
+    {
+      "title": "The golden rice ball",
+      "text": "Farmer Tago needs help with his harvest."
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "id":"cup-noodles",
+  "title":"The three-minute promise",
+  "requires":[],
+  "home":{"season":"winter","time":"dusk"},
+  "after":{"season":"spring","time":"noon","fade":"The snow melts…","text":"You brought spring back to the village."},
+  "summary":"Gather, make dough, chop, fry, then add hot water and wait 3 minutes.",
+
+  "items":{"wheat":"Wheat","bamboo":"Bamboo","salt":"Salt","soup":"Soup powder","water":"Water","cup":"Cup","dough":"Dough","noodles":"Soft noodles","dried":"Crispy noodles","hot":"Hot water","meal":"Cup noodles","shrimp":"Shrimp","egg":"Egg","corn":"Corn","mushroom":"Mushroom"},
+
+  "cast":{
+    "shop":{"name":"Mugi","x":11.3,"z":18.8,"dir":"s","stand":[11.4,20.4],"idle":"Come back soon, chef {name}!"},
+    "kid":{"name":"Koto","x":15.4,"z":15.7,"dir":"s","stand":[15.5,16.6],"wander":[14.6,17.2],"idle":"Did you hear my riddle? It was a good one!"},
+    "miko":{"name":"Shio","x":18.6,"z":13.6,"dir":"s","stand":[18.6,14.5],"idle":"The woods will change again next time."},
+    "guest":{"name":"Grandpa Kuma","x":12.9,"z":16.9,"dir":"s","stand":[13.2,17.7],"idle":"I will tell everyone about your noodles!"},
+    "farmer":{"name":"Tago","x":29.2,"z":21.5,"dir":"e","stand":[29.2,22.1],"idle":"I grow rice here. Maybe you can help me one day!"},
+    "tanuki":{"name":"Ponta"}
+  },
+
+  "secret":{"ask":"Is it Grandpa's favourite?","clues":{
+    "shrimp":"It is *pink and curly*, and it *lives in the water*!",
+    "egg":"It is *smooth and oval*, and *a hen made it*!",
+    "corn":"It is *yellow and bumpy*, and it can go *pop*!",
+    "mushroom":"It *wears a hat*, but it has no head!"}},
+
+  "recipes":{
+    "cup":{"title":"Build a cup","grid":["","","","bamboo","","bamboo","","bamboo",""],"say":"Copy the faint shapes to build a cup.","fact":"A cup keeps the soup in and the heat close."},
+    "dough":{"title":"Make the dough","grid":["","salt","","wheat","wheat","wheat","","water",""],"say":"*Wheat* in a row. *Salt* on top. *Water* below.","fact":"Wheat, salt and water make stretchy dough."},
+    "meal":{"title":"Build your cup noodles","grid":["","hot","","soup","dried","","","cup",""],"hide":["soup"],"bonus":5,"say":"*Cup* at the bottom, *noodles* inside, *hot water* on top. Where does the *soup powder* go?","fact":"Hot water fills the tiny holes, and the noodles go soft again."}
+  },
+
+  "stamps":{"explore":["Explorer","Finished the woods"],"water":["Clean water","Filled the bucket"],"dough":["Dough","Wheat, salt and water"],"dry":["Drying","Frying removes water"],"heat":["Heat","Hot, not too hot"],"order":["Step by step","Knows the recipe"]},
+  "stars":{"water":"Clean water","cook":"Perfect cooking","secret":"Secret topping"},
+
+  "steps":[
+    {"id":"intro","type":"talk","help":"Tap the gold bubble. Your chef walks there and says hello.","who":"shop","goal":"Talk to Mugi at the tea stall","lines":[
+      ["shop","Oh, {name}! *Snow* has closed the mountain road."],
+      ["shop","*Grandpa Kuma* is stuck here, cold and hungry."],
+      ["shop","He needs food that *lasts for months* and cooks in *three minutes*."],
+      ["shop","Can you invent it? First, *ask little Koto* what Grandpa likes!"]]},
+    {"id":"clue","type":"talk","help":"Koto is the ginger kitten near the red gate. Listen for the clue!","who":"kid","goal":"Ask Koto about Grandpa","remind":["kid","{clue}"],"lines":[
+      ["kid","Psst! Grandpa has a *secret favourite topping*."],
+      ["kid","{clue}"],
+      ["kid","Find it in the woods! You can only *carry one*, so choose well."]]},
+    {"id":"woods","type":"explore","help":"Walk up the stone steps, past the red gate, to the shrine.","goal":"Go up to the woods gate","inside":"Find everything on your list","insideHelp":"Walk into things to pick them up. Ponta the tanuki has the soup powder. Then go back to the red gate.","title":"The Whispering Woods",
+      "lines":[["miko","The Whispering Woods *change every time* you visit."],["miko","Find *3 wheat*, *3 bamboo*, *salt* and *soup powder*. Good luck!"]],
+      "notYet":["miko","Your list is not finished yet. Keep looking!"],
+      "gather":{"wheat":3,"bamboo":3,"salt":1,"soup":1},
+      "guard":{"who":"tanuki","item":"soup","thanks":"Correct! You are clever. Take my soup powder!","riddles":[
+        {"q":"I guard the soup powder! *Why* do we *dry* noodles?","a":["So they last a long time","So they turn blue"],"ok":0,"no":"Think: *wet food* goes bad quickly."},
+        {"q":"I guard the soup powder! What makes dry noodles *soft*?","a":["A cold wind","Hot water"],"ok":1,"no":"Think: what does Grandpa *pour* in his cup?"},
+        {"q":"I guard the soup powder! What is *dough* made from?","a":["Wheat and water","Stones and snow"],"ok":0,"no":"Think: which one can you *eat*?"}]},
+      "seasons":["spring","summer","autumn"],"stamp":"explore"},
+    {"id":"back","type":"talk","help":"Mugi is at the blue and white tea stall.","who":"shop","goal":"Bring it all to Mugi","lines":[
+      ["shop","You found everything! Now we need *clean water*."],
+      ["shop","Catch some at the *bamboo spout*."]]},
+    {"id":"water","type":"catch","help":"Go to the stone basin. Catch blue drops and let the leaves fall past.","at":"well","goal":"Get water at the bamboo spout","title":"Catch 10 clean drops","say":"*Slide* the bucket. *Dodge* the leaves!",
+      "good":"drop","bad":"leaf","tool":"water","need":10,"oops":"Oops, a leaf! We want clean water.","badShare":[0.22,0.36],"speed":[82,112],"every":[0.72,0.52],
+      "give":{"water":2},"starIfMissed":1,"star":"water","stamp":"water","fact":"Clean water makes safe food"},
+    {"id":"craft","type":"craft","help":"Go to the wooden table. Put each piece on its faint shape.","goal":"Build a cup and dough","recipes":["cup","dough"],"stamp":"dough"},
+    {"id":"show","type":"talk","help":"Mugi is at the blue and white tea stall.","who":"shop","goal":"Show Mugi your dough","lines":[
+      ["shop","Lovely dough! Now it is kitchen time."],
+      ["shop","*Chop* the dough, *fry* the noodles, and *heat* the water."],
+      ["shop","Watch both pots! Take each one off *when it is green*."]]},
+    {"id":"cook","type":"cook","help":"Tap Chop 6 times. Then start both pots. Lift each one when its marker is in the green part.","goal":"Chop, fry and heat","star":"cook","jobs":[
+      {"at":"board","do":"tap","taps":6,"icon":"knife","label":"Chop!","in":"dough","out":"noodles","fact":"Long, thin noodles cook evenly"},
+      {"at":"pan","do":"timer","icon":"noodles","label":"Fry","in":"noodles","out":"dried","secs":[9,7],"green":[[0.5,0.86],[0.55,0.8]],"under":"Frying…","over":"Burning!","early":"Still soft. Wait for green!","late":"Burnt! No problem, try a new batch","fact":"Crispy! Frying pushed the water out","stamp":"dry"},
+      {"at":"kettle","do":"timer","icon":"drop","label":"Heat","in":"water","out":"hot","secs":[11,8],"green":[[0.68,0.92],[0.72,0.9]],"under":"Too cold","over":"Too hot!","early":"Too cold! The noodles would stay hard","late":"It boiled over! Fill it up and try again","fact":"Just right!","stamp":"heat"}]},
+    {"id":"build","type":"craft","help":"Go to the wooden table. The + square is for your secret topping.","goal":"Put your cup noodles together","recipes":["meal"]},
+    {"id":"lid","type":"wait","help":"Tap the button once for each minute.","goal":"Wait for the noodles","item":"meal","title":"Lid on! Now wait","say":"Real noodles need *3 minutes*. Tap once for each minute!","unit":"Minute","taps":3,"note":"Safety: hot water and hot oil are jobs for a grown-up."},
+    {"id":"serve","type":"order","help":"Grandpa Kuma is next to the tea stall.","who":"guest","goal":"Serve Grandpa Kuma","title":"How did you make it?","say":"Tap the steps in the right order.","stamp":"order","lines":[
+      ["guest","Mmm, what a smell! Is that for me, {name}?"],
+      ["guest","How did you make it? Tell me, *step by step*."]],
+      "order":[
+        {"icon":"wheat","text":"Gather","hint":"Hmm, first you need your ingredients."},
+        {"icon":"dough","text":"Make dough","hint":"Hmm, what did you do with the wheat?"},
+        {"icon":"dried","text":"Dry the noodles","hint":"Hmm, we took the water out so it lasts."},
+        {"icon":"hot","text":"Add hot water","hint":"Hmm, what makes it soft again?"}],
+      "consume":"meal",
+      "endSecret":[["guest","Slurp! And *{secret}*, my favourite! How did you know?"],["guest","You are a *true chef*, {name}. Look, the snow is melting!"]],
+      "end":[["guest","Slurp! So warm and tasty. Thank you, {name}!"],["guest","Look, the snow is melting! The road is open again."]]}
+  ]
+}

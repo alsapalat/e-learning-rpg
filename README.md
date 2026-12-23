@@ -1,0 +1,41 @@
+# Neko noodle quest
+
+A short learning game for children. A cat-eared apprentice explores, crafts, cooks and serves her way through a real process, step by step. The first quest is how cup noodles are made.
+
+**Play:** https://alsapalat.github.io/e-learning-rpg/
+
+## Run it on your computer
+
+The game loads its files over the web, so opening `index.html` directly won't work. From this folder:
+
+```
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+## Deploy
+
+Every push to `main` checks the quests and deploys to GitHub Pages. One-time setup: **Settings > Pages > Source > GitHub Actions**.
+
+There is no build step and nothing to install.
+
+## What is where
+
+| Folder | Contents |
+|---|---|
+| `quests/` | The lessons, as JSON. See [docs/QUEST_FORMAT.md](docs/QUEST_FORMAT.md) |
+| `assets/` | Sprites, menu art and fonts |
+| `js/loader.js` | Loads everything before play starts |
+| `js/game.js` | Quest steps, minigames, crafting and rewards |
+| `js/engine.js`, `js/shaders.js` | WebGL 2 renderer and HD-2D effects |
+| `js/art.js`, `js/world.js` | Scenery painted in code, and the village map |
+| `tools/check.js` | Quest checker |
+
+## Privacy
+
+There are no accounts, analytics or outside requests. The nickname and progress stay in the browser tab and are erased when it closes.
+
+## Credits
+
+Fonts: Pixelify Sans and Alegreya Sans, both under the SIL Open Font License. Licences are in `assets/fonts/`.

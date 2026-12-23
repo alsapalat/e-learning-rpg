@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Neko noodle quest</title>
+<meta name="claude:search" content="A short learning game for children, played in a pixel-art Japanese village with HD-2D lighting. A cat-eared apprentice explores a woodland that is laid out differently each time, gathers ingredients, crafts on a three by three grid, catches water, watches two cooking pots and serves cup noodles. Teaches the steps of a process, with stars, stamps and ranks. Also an educational cooking adventure or serious game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A short cooking adventure that teaches how things are made. Explore, craft, cook and serve in a pixel-art Japanese village.">
+<meta name="theme-color" content="#26253a">
+<meta property="og:title" content="Neko noodle quest">
+<meta property="og:description" content="A short cooking adventure that teaches how things are made. Explore, craft, cook and serve in a pixel-art Japanese village.">
+<meta property="og:image" content="https://alsapalat.github.io/e-learning-rpg/docs/preview.jpg">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<section id="load" aria-label="Loading">
+  <h1>Neko noodle quest</h1>
+  <canvas id="walk" width="210" height="60" aria-hidden="true"></canvas>
+  <div class="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" id="lbar"><i style="width:0%"></i></div>
+  <span id="lpct" class="pix">0%</span><p id="ltext" role="status">Opening the kitchen…</p>
+  <button class="btn" id="lretry" hidden>Try again</button>
+  <noscript>This game needs JavaScript. Please turn it on and reload.</noscript>
+</section>
+<main id="stage">
+  <canvas id="view" tabindex="0" aria-label="Pixel-art village. Tap the ground or use arrow keys to walk."></canvas>
+  <span class="tag" id="tagL">Flat sprites</span><span class="tag" id="tagR">Shaded</span>
+  <button id="cut" role="slider" aria-label="Compare flat and shaded" aria-valuemin="0" aria-valuemax="100"></button>
+  <div id="bubs"></div>
+</main>
+<header id="hud" hidden>
+  <button id="quest" class="card" aria-label="Open quest book"><span id="charm"></span><span><b id="who"></b><span id="goal"></span></span></button>
+  <div class="tools"><button id="bHelp" class="card" aria-label="Help: what do I do now?">?</button><button id="bSound" class="card" aria-label="Sound">♪</button><button id="bLook" class="card" aria-label="Look settings">◐</button></div>
+</header>
+<canvas id="map" width="96" height="96" class="card" hidden aria-label="Map of the woods you have explored"></canvas>
+<div id="bag" hidden aria-label="Bag"></div>
+<div id="toast" role="status"></div>
+<section id="dlg" class="card" hidden aria-live="polite"><div id="face"></div><div><h3 id="name"></h3><p id="line"></p><div id="opts"></div></div><span id="more" class="pix">Tap ▸</span></section>
+<section id="modal" hidden><div id="box" class="card" role="dialog" aria-modal="true"></div></section>
+<aside id="panel" class="card" hidden>
+  <div class="top"><h2>Look and shaders</h2><button id="bClose" class="btn alt">Done</button></div><span id="fps"></span>
+  <h2>Render style</h2><div class="pick" id="styles"></div>
+  <h2>Season</h2><div class="pick" id="seasons"></div>
+  <h2>Time of day</h2><div class="pick" id="times"></div>
+  <div class="lhead"><h2>Shader layers</h2><button id="build">Build it up</button></div>
+  <div id="layers"></div>
+  <h2>Lens</h2>
+  <label class="sl" for="blur">Blur<input type="range" id="blur" min="0" max="2" step=".05"></label>
+  <label class="sl" for="glow">Bloom<input type="range" id="glow" min="0" max="2" step=".05"></label>
+  <label class="sl" for="tilt">Camera tilt<input type="range" id="tilt" min="22" max="60" step="1"></label>
+  <label class="sl" for="turn">Camera turn<input type="range" id="turn" min="-25" max="25" step="1"></label>
+
+  <h2>Game</h2><button id="bReset" class="btn alt">Start over</button>
+</aside>
+<div id="fade" class="gone"><span id="msg"></span></div>
+<script src="js/loader.js"></script>
+</body>
+</html>
