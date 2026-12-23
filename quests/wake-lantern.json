@@ -1,0 +1,475 @@
+{
+ "id": "wake-lantern",
+ "title": "Wake the lantern",
+ "requires": [],
+ "companion": "pip",
+ "home": {
+  "season": "summer",
+  "time": "night",
+  "lit": []
+ },
+ "after": {
+  "season": "summer",
+  "time": "night",
+  "fade": "One by one, the lanterns wake…",
+  "text": "You woke the village lanterns. The festival can go on!"
+ },
+ "summary": "Electricity needs a complete loop, called a circuit. A gap anywhere stops it everywhere.",
+ "tryhome": {
+  "title": "Light a real bulb",
+  "draw": "bulb",
+  "steps": [
+   "Find a grown-up, one AA battery, a small torch bulb and a strip of kitchen foil.",
+   "Touch the bulb's tip to the bump on the battery.",
+   "Use the foil to join the bulb's metal side to the flat end."
+  ],
+  "safe": "Never touch wall sockets, plugs or power lines. Never join the two battery ends with only foil. Let go if anything feels warm."
+ },
+ "items": {
+  "wire": "Copper wire",
+  "battery": "Battery"
+ },
+ "cast": {
+  "miko": {
+   "name": "Shio",
+   "x": 19.9,
+   "z": 14.4,
+   "dir": "s",
+   "stand": [
+    20,
+    15.4
+   ],
+   "idle": "The whole village can see again, thanks to you!"
+  },
+  "kid": {
+   "name": "Koto",
+   "x": 15.4,
+   "z": 15.7,
+   "dir": "s",
+   "stand": [
+    15.5,
+    16.6
+   ],
+   "wander": [
+    14.6,
+    17.2
+   ],
+   "idle": "I am not scared of the dark. Well, maybe a little."
+  },
+  "shop": {
+   "name": "Mugi",
+   "x": 11.3,
+   "z": 18.8,
+   "dir": "s",
+   "stand": [
+    11.4,
+    20.4
+   ],
+   "idle": "Now I can see what I am cooking!"
+  },
+  "farmer": {
+   "name": "Tago",
+   "x": 29.2,
+   "z": 21.5,
+   "dir": "e",
+   "stand": [
+    29.2,
+    22.1
+   ],
+   "idle": "That storm was a big one. My rice is fine, though."
+  },
+  "pip": {
+   "name": "Pip"
+  }
+ },
+ "recipes": {},
+ "stamps": {
+  "loop": [
+   "Closed loop",
+   "Electricity needs a full path",
+   "st_loop"
+  ],
+  "find": [
+   "Fault finder",
+   "One gap stops it all"
+  ],
+  "flow": [
+   "Round and round",
+   "Sparks are not used up"
+  ]
+ },
+ "stars": {
+  "eyes": "Sharp eyes",
+  "think": "Clear thinking",
+  "solo": "No hints needed"
+ },
+ "steps": [
+  {
+   "id": "intro",
+   "type": "talk",
+   "who": "miko",
+   "goal": "Find Shio by the dark lantern",
+   "help": "Shio is the girl in red and white, near the bridge.",
+   "lines": [
+    [
+     "miko",
+     "Oh, {name}! Last night's *storm* put out every lantern."
+    ],
+    [
+     "miko",
+     "The *lantern festival* is tomorrow, and nobody can see a thing!"
+    ],
+    [
+     "pip",
+     "Pip! I know about *electricity*. I can show you with my *sparks*."
+    ],
+    [
+     "pip",
+     "Real electricity is *invisible*. My sparks are just for looking."
+    ]
+   ]
+  },
+  {
+   "id": "onewire",
+   "type": "lab",
+   "game": "circuit",
+   "at": "lantern",
+   "goal": "Try to wake the lantern",
+   "help": "Go to the hanging lantern near Shio.",
+   "levels": [
+    {
+     "kind": "build",
+     "title": "One wire",
+     "give": 1,
+     "expect": "stuck",
+     "answer": [
+      [
+       "b+",
+       "l2"
+      ]
+     ],
+     "guess": {
+      "q": "We have *one wire*. Will the lantern wake?",
+      "a": [
+       "Yes",
+       "No"
+      ],
+      "ok": 1
+     },
+     "say": "Let's find out! *Drag* from the battery to a metal foot.",
+     "after": "The sparks *wiggle*, but they can't go anywhere. There is no *way back* to the battery."
+    }
+   ]
+  },
+  {
+   "id": "need",
+   "type": "talk",
+   "who": "miko",
+   "goal": "Tell Shio what you need",
+   "help": "Shio is right next to the lantern.",
+   "lines": [
+    [
+     "miko",
+     "So one wire is *not enough*?"
+    ],
+    [
+     "pip",
+     "Sparks need a path *there and back again*!"
+    ],
+    [
+     "miko",
+     "There is old wire in the *Whispering Woods*. Bring a *spare battery* too, for the lamp across the bridge."
+    ]
+   ]
+  },
+  {
+   "id": "woods",
+   "type": "explore",
+   "goal": "Go up to the woods gate",
+   "help": "Walk up the stone steps, past the red gate, to the shrine.",
+   "inside": "Find 4 wires and a battery",
+   "insideHelp": "Walk into things to pick them up. Then go back to the red gate.",
+   "title": "The Whispering Woods",
+   "time": "dusk",
+   "seasons": [
+    "summer"
+   ],
+   "lines": [
+    [
+     "pip",
+     "I'll light the way. Find *4 wires* and *1 battery*!"
+    ]
+   ],
+   "notYet": [
+    "pip",
+    "Not yet! We still need more parts."
+   ],
+   "gather": {
+    "wire": 4,
+    "battery": 1
+   }
+  },
+  {
+   "id": "wake",
+   "type": "lab",
+   "game": "circuit",
+   "at": "lantern",
+   "goal": "Take the wires to the lantern",
+   "help": "Go to the hanging lantern near Shio.",
+   "light": [
+    1
+   ],
+   "stamp": "loop",
+   "levels": [
+    {
+     "kind": "build",
+     "title": "There and back",
+     "give": 2,
+     "answer": [
+      [
+       "b+",
+       "l2"
+      ],
+      [
+       "b-",
+       "l1"
+      ]
+     ],
+     "say": "Now you have *two wires*. Make a path there *and* back.",
+     "after": "It's awake! The sparks go *all the way round*, and they all move *at once*."
+    }
+   ]
+  },
+  {
+   "id": "fault",
+   "type": "lab",
+   "game": "circuit",
+   "at": "stall",
+   "goal": "Help Mugi with her stall light",
+   "help": "Mugi is at the blue and white tea stall. Look for a gap in a wire.",
+   "light": [
+    0
+   ],
+   "stamp": "find",
+   "star": "eyes",
+   "levels": [
+    {
+     "kind": "break",
+     "title": "Find the break",
+     "posts": {
+      "p1": [
+       10,
+       48
+      ],
+      "p2": [
+       90,
+       48
+      ]
+     },
+     "wires": [
+      [
+       "b+",
+       "p2"
+      ],
+      [
+       "p2",
+       "l2"
+      ],
+      [
+       "b-",
+       "p1"
+      ],
+      [
+       "p1",
+       "l1"
+      ]
+     ],
+     "breaks": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "say": "The storm *snapped one wire*. *Tap* the broken one to swap it.",
+     "after": "One little *gap* stopped every spark. Did you see? They were *all* stuck, not just the ones near the gap."
+    },
+    {
+     "kind": "choose",
+     "title": "Which one will light?",
+     "say": "No building this time. *Tap* the picture that will light up.",
+     "options": [
+      {
+       "wires": [
+        [
+         "b+",
+         "l1"
+        ],
+        [
+         "b+",
+         "l2"
+        ]
+       ],
+       "say": "Look closely. Both wires go to the *same end*. The sparks can't get back."
+      },
+      {
+       "wires": [
+        [
+         "b+",
+         "l2"
+        ],
+        [
+         "b-",
+         "l1"
+        ]
+       ]
+      },
+      {
+       "wires": [
+        [
+         "b-",
+         "l1"
+        ]
+       ],
+       "say": "One wire again! There is *no way back*."
+      }
+     ],
+     "after": "Yes, a path from *one end* of the battery, through the lamp, to the *other end*."
+    }
+   ]
+  },
+  {
+   "id": "count",
+   "type": "lab",
+   "game": "circuit",
+   "at": "lantern",
+   "goal": "Answer Shio's question",
+   "help": "Go back to the hanging lantern.",
+   "stamp": "flow",
+   "star": "think",
+   "levels": [
+    {
+     "kind": "count",
+     "title": "Count the sparks",
+     "wires": [
+      [
+       "b+",
+       "l2"
+      ],
+      [
+       "b-",
+       "l1"
+      ]
+     ],
+     "need": 12,
+     "guess": {
+      "q": "Shio asks: does the lamp *use up* sparks? Will there be fewer *after* the lamp?",
+      "a": [
+       "Fewer after",
+       "The same",
+       "More after"
+      ],
+      "ok": 1
+     },
+     "say": "Watch the two counters!",
+     "after": "The *same number* on both sides! Sparks are never used up.",
+     "why": {
+      "q": "So what makes the light?",
+      "a": [
+       "The battery's energy",
+       "The sparks burning away",
+       "The wire's colour"
+      ],
+      "ok": 0,
+      "no": [
+       "",
+       "We counted! No sparks went missing. Think about what *pushes* them.",
+       "The wire only gives them a *path*."
+      ],
+      "yes": "Yes! The sparks *carry energy* from the battery to the lamp. When the battery's energy runs low, the light fades."
+     }
+    }
+   ]
+  },
+  {
+   "id": "fish",
+   "type": "lab",
+   "game": "circuit",
+   "at": "farlamp",
+   "goal": "Light the fish lamp across the bridge",
+   "help": "Cross the red bridge. The lamp hangs on the other side.",
+   "use": {
+    "wire": 4,
+    "battery": 1
+   },
+   "light": [
+    3
+   ],
+   "star": "solo",
+   "levels": [
+    {
+     "kind": "build",
+     "title": "The fish lamp",
+     "lamp": "e_fishlamp",
+     "give": 4,
+     "reach": 36,
+     "nohints": 1,
+     "posts": {
+      "p1": [
+       91,
+       56
+      ],
+      "p2": [
+       9,
+       56
+      ]
+     },
+     "answer": [
+      [
+       "b+",
+       "p1"
+      ],
+      [
+       "p1",
+       "l2"
+      ],
+      [
+       "b-",
+       "p2"
+      ],
+      [
+       "p2",
+       "l1"
+      ]
+     ],
+     "say": "These wires are *short*, and there are *no hints*. You can do it!",
+     "after": "You did it all by yourself!"
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "type": "talk",
+   "who": "miko",
+   "goal": "Tell Shio the good news",
+   "help": "Shio is back across the bridge.",
+   "lines": [
+    [
+     "miko",
+     "You did it, {name}! That path you made has a name."
+    ],
+    [
+     "miko",
+     "A full loop for electricity is called a *circuit*."
+    ],
+    [
+     "pip",
+     "A circuit goes *there and back again*. Pip!"
+    ],
+    [
+     "miko",
+     "Now, let's wake the *whole village*!"
+    ]
+   ]
+  }
+ ]
+}

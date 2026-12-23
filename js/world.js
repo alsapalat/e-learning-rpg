@@ -76,7 +76,7 @@ box(13.3,14.1,0,.8,18.6,19.4,R.crate);box(13.45,14,.8,1.35,18.7,19.25,R.crate);b
 const lamps=[[11.2,14.3,0],[21.4,14.6,1],[21.6,18.5,0],[28.2,15.4,1],[14.5,22.3,0],[9.2,15.4,1]]; // x, z, paper lantern?
 for(const[x,z,p]of lamps){card(V,x,0,z,p?'chochin':'lamp');solid[(z|0)*W+(x|0)]=1}
 const CF=[30.5,21];card(V,CF[0],0,CF[1],'logs');card(V,33.4,0,20.2,'jizo');card(V,28.9,0,19.3,'parasol');block(27,30,19,19);block(30,30,20,21);block(32,34,20,20);
-card(V,13.6,0,14.0,'sign');card(V,22.45,0,12.2,'sake');card(V,22.45,1,12.19,'sake');card(V,22.6,0,12.9,'sake');card(V,9.5,0,12.8,'barrel');
+card(V,13.6,0,14.0,'w_board');card(V,22.45,0,12.2,'sake');card(V,22.45,1,12.19,'sake');card(V,22.6,0,12.9,'sake');card(V,9.5,0,12.8,'barrel');
 card(V,12.6,.05,23.6,'kakashi');card(V,20.4,.05,23.1,'kakashi');
 for(const[a,b,c,d]of PAD){const n=Math.ceil((c-a-.7)/2);for(let z=b+.6,i=0;z<d-.3;z+=.62,i++)for(let q=0;q<n;q++)card(V,a+1.35+q*(c-a-2.7)/(n-1),.02,z+q*.004,'rice'+(i&1),.02);
   block(a,c-1,b|0,d-1);quad(V,[[a+.3,.05,d-.3],[c-.3,.05,d-.3],[c-.3,.05,b+.3],[a+.3,.05,b+.3]],Y,R.dot,5)}

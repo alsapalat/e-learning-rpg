@@ -1,0 +1,390 @@
+{
+ "id": "let-through",
+ "title": "What lets sparks through?",
+ "requires": [
+  "wake-lantern"
+ ],
+ "companion": "pip",
+ "home": {
+  "season": "summer",
+  "time": "night",
+  "lit": [
+   0,
+   1,
+   2,
+   3,
+   5
+  ]
+ },
+ "after": {
+  "season": "summer",
+  "time": "night",
+  "fade": "The garden path glows again…",
+  "text": "The garden path is safe to walk at night."
+ },
+ "summary": "Metals let electricity through. They are called conductors. Wood, wool, glass and rubber stop it. They are called insulators.",
+ "tryhome": {
+  "title": "Be a metal detective",
+  "steps": [
+   "With a grown-up, find ten small things around the house.",
+   "Guess which are metal. Look for shine, and feel if they are cold.",
+   "Test each one with a fridge magnet. Magnets stick to iron and steel, but not to every metal!"
+  ],
+  "safe": "Never put anything into a wall socket or plug. Keep magnets away from babies and pets."
+ },
+ "items": {
+  "spoon": "Spoon",
+  "scarf": "Scarf",
+  "key": "Key",
+  "chopstick": "Chopsticks"
+ },
+ "cast": {
+  "kid": {
+   "name": "Koto",
+   "x": 14.2,
+   "z": 19.9,
+   "dir": "s",
+   "stand": [
+    15.3,
+    20.2
+   ],
+   "idle": "The path is so bright now!"
+  },
+  "shop": {
+   "name": "Mugi",
+   "x": 11.3,
+   "z": 18.8,
+   "dir": "s",
+   "stand": [
+    11.4,
+    20.4
+   ],
+   "idle": "Come by for a snack, {name}!"
+  },
+  "farmer": {
+   "name": "Tago",
+   "x": 29.2,
+   "z": 21.5,
+   "dir": "e",
+   "stand": [
+    29.2,
+    22.1
+   ],
+   "idle": "Hard work is easier with a clever idea."
+  },
+  "miko": {
+   "name": "Shio",
+   "x": 18.6,
+   "z": 13.6,
+   "dir": "s",
+   "stand": [
+    18.6,
+    14.5
+   ],
+   "idle": "The village is lucky to have you!"
+  },
+  "pip": {
+   "name": "Pip"
+  }
+ },
+ "recipes": {},
+ "stamps": {
+  "sort": [
+   "Material tester",
+   "Metal lets sparks through",
+   "st_materials"
+  ],
+  "guess": [
+   "Good guesser",
+   "Spotted the pattern"
+  ]
+ },
+ "stars": {
+  "learn": "Careful tester",
+  "predict": "Super guesser",
+  "think": "Clear thinking"
+ },
+ "steps": [
+  {
+   "id": "intro",
+   "type": "talk",
+   "who": "kid",
+   "goal": "Ask Koto about the dark path",
+   "help": "Koto is near the garden, south of the tea stall.",
+   "lines": [
+    [
+     "kid",
+     "{name}! The *garden lamp* is still dark."
+    ],
+    [
+     "kid",
+     "A bit of the wire is *missing*. There is just a hole!"
+    ],
+    [
+     "pip",
+     "We need something to *fill the gap*. But what lets sparks through?"
+    ],
+    [
+     "kid",
+     "I dropped some things in the *woods*. Could one of them work?"
+    ]
+   ]
+  },
+  {
+   "id": "woods",
+   "type": "explore",
+   "goal": "Go up to the woods gate",
+   "help": "Walk up the stone steps, past the red gate, to the shrine.",
+   "inside": "Find Koto's four things",
+   "insideHelp": "Walk into things to pick them up. Then go back to the red gate.",
+   "title": "The Whispering Woods",
+   "time": "dusk",
+   "seasons": [
+    "summer"
+   ],
+   "lines": [
+    [
+     "pip",
+     "Let's find a *spoon*, a *scarf*, a *key* and some *chopsticks*!"
+    ]
+   ],
+   "notYet": [
+    "pip",
+    "Not yet! We still need more things to test."
+   ],
+   "gather": {
+    "spoon": 1,
+    "scarf": 1,
+    "key": 1,
+    "chopstick": 1
+   }
+  },
+  {
+   "id": "test",
+   "type": "lab",
+   "game": "circuit",
+   "at": "garden",
+   "goal": "Test the things in the gap",
+   "help": "Go to the lamp by the garden, south of the stall.",
+   "use": {
+    "spoon": 1,
+    "scarf": 1,
+    "key": 1,
+    "chopstick": 1
+   },
+   "stamp": "sort",
+   "star": "learn",
+   "levels": [
+    {
+     "kind": "test",
+     "title": "Fill the gap",
+     "lamps": [
+      {
+       "id": "l",
+       "x": 50,
+       "y": 23,
+       "w": 34
+      }
+     ],
+     "holder": {
+      "x": 24,
+      "y": 60,
+      "w": 40
+     },
+     "wires": [
+      [
+       "b-",
+       "h1"
+      ],
+      [
+       "h2",
+       "l1"
+      ],
+      [
+       "b+",
+       "l2"
+      ]
+     ],
+     "items": [
+      {
+       "id": "spoon",
+       "name": "Spoon",
+       "metal": 1
+      },
+      {
+       "id": "scarf",
+       "name": "Scarf"
+      },
+      {
+       "id": "key",
+       "name": "Key",
+       "metal": 1
+      },
+      {
+       "id": "chopstick",
+       "name": "Chopsticks"
+      }
+     ],
+     "say": "Pick one thing. *Guess* first, then we test it!",
+     "after": "The *spoon* and the *key* worked. The *scarf* and *chopsticks* did not. Hmm!"
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "type": "lab",
+   "game": "circuit",
+   "at": "garden",
+   "goal": "Test four more things",
+   "help": "Stay at the garden lamp. Koto found more things!",
+   "stamp": "guess",
+   "star": "predict",
+   "levels": [
+    {
+     "kind": "test",
+     "title": "Can you predict it?",
+     "lamps": [
+      {
+       "id": "l",
+       "x": 50,
+       "y": 23,
+       "w": 34
+      }
+     ],
+     "holder": {
+      "x": 24,
+      "y": 60,
+      "w": 40
+     },
+     "wires": [
+      [
+       "b-",
+       "h1"
+      ],
+      [
+       "h2",
+       "l1"
+      ],
+      [
+       "b+",
+       "l2"
+      ]
+     ],
+     "items": [
+      {
+       "id": "foil",
+       "name": "Foil",
+       "metal": 1
+      },
+      {
+       "id": "duck",
+       "name": "Rubber duck"
+      },
+      {
+       "id": "nail",
+       "name": "Nail",
+       "metal": 1
+      },
+      {
+       "id": "marble",
+       "name": "Marble"
+      }
+     ],
+     "say": "Four *new* things. Can you guess them all?",
+     "after": "You are getting good at this!"
+    }
+   ]
+  },
+  {
+   "id": "why",
+   "type": "lab",
+   "game": "circuit",
+   "at": "garden",
+   "goal": "Fix the garden lamp",
+   "help": "One more time at the garden lamp.",
+   "light": [
+    4
+   ],
+   "star": "think",
+   "levels": [
+    {
+     "kind": "build",
+     "title": "Bridge the gap",
+     "lamps": [
+      {
+       "id": "l",
+       "x": 50,
+       "y": 26,
+       "w": 36
+      }
+     ],
+     "posts": {
+      "p1": [
+       14,
+       56
+      ]
+     },
+     "wires": [
+      [
+       "b-",
+       "p1"
+      ],
+      [
+       "b+",
+       "l2"
+      ]
+     ],
+     "give": 1,
+     "answer": [
+      [
+       "p1",
+       "l1"
+      ]
+     ],
+     "say": "Now use *metal wire* to fill the gap for good.",
+     "after": "The garden lamp is fixed!",
+     "why": {
+      "q": "What was the *same* about everything that worked?",
+      "a": [
+       "They are all metal",
+       "They are all small",
+       "They are all grey"
+      ],
+      "ok": 0,
+      "no": [
+       "",
+       "The marble is small, and it *stopped* the sparks.",
+       "The key is *gold*, and it worked!"
+      ],
+      "yes": "Yes! *Metal* lets electricity through. That is why wires are metal *inside* and plastic *outside*."
+     }
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "type": "talk",
+   "who": "kid",
+   "goal": "Tell Koto what you found",
+   "help": "Koto is right beside the path.",
+   "lines": [
+    [
+     "kid",
+     "So metal lets sparks through! Is there a word for that?"
+    ],
+    [
+     "pip",
+     "Things that let electricity through are *conductors*."
+    ],
+    [
+     "pip",
+     "Things that stop it are *insulators*. They keep us *safe*!"
+    ],
+    [
+     "kid",
+     "Conductor. Insulator. I will remember!"
+    ]
+   ]
+  }
+ ]
+}

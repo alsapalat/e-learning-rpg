@@ -14,7 +14,7 @@ const SEAS={ // tint on the light, fleck = what drifts on the water, pad = flood
  summer:{n:'Summer',sun:[1.05,1.06,.98],sky:[.96,1.06,1.02],exp:1.04,mist:.6,fleck:[0,0,0,0],pad:1},
  autumn:{n:'Autumn',sun:[1.08,.97,.86],sky:[1.02,.97,.98],exp:.98,mist:1.2,fleck:[.75,.2,.1,.2],pad:0},
  winter:{n:'Winter',sun:[.88,.93,1.02],sky:[.92,1.02,1.16],exp:.76,mist:1.5,fleck:[.85,.9,.98,.16],pad:0}};
-const goal=()=>{const t=JSON.parse(JSON.stringify(TIM[S.time])),q=SEAS[S.season];t.sun=t.sun.map((v,i)=>v*q.sun[i]);t.sky=t.sky.map((v,i)=>v*q.sky[i]);t.exp*=q.exp;t.mist*=q.mist;return t};
+const goal=()=>{const t=JSON.parse(JSON.stringify(TIM[S.time])),q=SEAS[S.season];t.sun=t.sun.map((v,i)=>v*q.sun[i]);t.sky=t.sky.map((v,i)=>v*q.sky[i]);t.exp*=q.exp*(S.lit?1.3:1);t.mist*=q.mist;return t};
 let S={style:1,season:'winter',time:'dusk',lab:0,cut:.3,blur:.6,glow:1,tilt:33,turn:0,on:Object.fromEntries(LAY.map(l=>[l[0],1])),hero:[16,18.9]};
 const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:false});
 const fail=m=>LOADER.fail(m);
@@ -86,8 +86,9 @@ function step(dt){
 const lampC=[2.9,1.55,.62];
 function lights(){const p=[],c=[],k=env.lamp,fl=i=>calm?1:1+.07*Math.sin(time*9+i*2.3)+.05*Math.sin(time*17+i*5);
   if(WD.lights){for(let i=0;i<9;i++){const l=WD.lights[i];if(l&&!l.off){p.push(l.x,l.y,l.z,l.r);c.push(...l.c.map(v=>v*Math.max(k,.45)*fl(i)))}else{p.push(0,-50,0,1);c.push(0,0,0)}}return{uLp:new Float32Array(p),uLc:new Float32Array(c)}}
-  lamps.forEach(([x,z,q],i)=>{p.push(x+(q?.15:0),q?2.05:1.35,z+.3,6.5);c.push(...lampC.map(v=>v*k*fl(i)))});p.push(CF[0],.75,CF[1]+.3,9);c.push(...[5,1.9,.5].map(v=>v*Math.max(k,.35)*fl(7)));
-  p.push(12,1.4,13.9,4.5);c.push(...lampC.map(v=>v*k*.6));p.push(19.5,1.5,12.9,5);c.push(...lampC.map(v=>v*k*.6));return{uLp:new Float32Array(p),uLc:new Float32Array(c)}}
+  const on=i=>!S.lit||S.lit.includes(i)?(S.lit?1.35:1):0; // S.lit lists the working lanterns during a blackout
+  lamps.forEach(([x,z,q],i)=>{p.push(x+(q?.15:0),q?2.05:1.35,z+.3,6.5);c.push(...lampC.map(v=>v*k*fl(i)*on(i)))});p.push(CF[0],.75,CF[1]+.3,9);c.push(...[5,1.9,.5].map(v=>v*Math.max(k,.35)*fl(7)));
+  p.push(12,1.4,13.9,4.5);c.push(...lampC.map(v=>v*k*.6*(S.lit?0:1)));p.push(19.5,1.5,12.9,5);c.push(...lampC.map(v=>v*k*.6*(S.lit?0:1)));return{uLp:new Float32Array(p),uLc:new Float32Array(c)}}
 function actors(){const o=[],blink=p=>(time+p)%2.52>2.4?1:0,ft=1/PP;
   // walk = columns 3-6 at 8 fps; idle = open 2.4 s, blink 0.12 s
   card(o,hero.x,hero.y-ft,hero.z,'hero_'+hero.dir+(hero.mv?2+(hero.walk|0)%4:blink(0)));
@@ -118,7 +119,7 @@ function render(){
   gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);const hd=S.style>0;
   if(hd){
     if(f.fS||f.fG){gl.bindFramebuffer(gl.FRAMEBUFFER,SMAP.f);gl.viewport(0,0,2048,2048);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);use(P.sh,{...base,uVP:LVP,uRight:lr[0]<0?lr.map(v=>-v):lr,uMir:0});drawAll();gl.disable(gl.POLYGON_OFFSET_FILL)}
-    const u={...base,...li,uVP:VP,uRight:right,uFlat:0,uSh:[SMAP.d,2],uNm:[tN,1],uLVP:LVP,uL:L,uSunC:env.sun,uSky:env.sky,uGnd:env.gnd,uFogC:env.fog,uCam:eye,uLamp:env.lamp,uFogS:dist+3,uFogD:env.fd,uMist:env.mist,...f};
+    const u={...base,...li,uVP:VP,uRight:right,uFlat:0,uSh:[SMAP.d,2],uNm:[tN,1],uLVP:LVP,uL:L,uSunC:env.sun,uSky:env.sky,uGnd:env.gnd,uFogC:env.fog,uCam:eye,uLamp:env.lamp*(S.lit&&WD===VILLAGE?0:1),uFogS:dist+3,uFogD:env.fd,uMist:env.mist,...f};
     const clr=()=>{gl.clearColor(...env.fog,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)};
     if(f.fR&&WD===VILLAGE){gl.bindFramebuffer(gl.FRAMEBUFFER,T.rf.f);gl.viewport(0,0,T.rf.w,T.rf.h);clr();use(P.sc,{...u,uMir:1,uRf:[tA,3],uRfOn:0,uRes:[T.rf.w,T.rf.h]});drawAll()}
     gl.bindFramebuffer(gl.FRAMEBUFFER,T.sc.f);gl.viewport(0,0,RW,RH);clr();use(P.sc,{...u,uMir:0,uRf:[T.rf.t,3],uRfOn:WD===VILLAGE?f.fR:0,uRes:[RW,RH]});drawAll();

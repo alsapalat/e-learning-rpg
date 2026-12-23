@@ -17,16 +17,16 @@ const LOADER=(()=>{
   async function run(){
     try{
       // 1. downloads: 0 to 45%
-      const list=await json('quests/index.json');let n=0;const all=[],total=list.length+7,add=(p,then)=>all.push(p.then(v=>{then&&then(v);n++;set(.45*n/total,'Packing ingredients…')}));
+      const list=await json('quests/index.json');let n=0;const all=[],total=list.length+8,add=(p,then)=>all.push(p.then(v=>{then&&then(v);n++;set(.45*n/total,'Packing ingredients…')}));
       DATA.quests=[];
       const pic=json('assets/sprites.json').then(v=>DATA.sprites=v),sheet=image('assets/sprites.png').then(v=>DATA.sheet=v);
-      add(pic);add(sheet);add(image('assets/ui.png'),v=>DATA.ui=v);add(json('quests/course.json'),v=>DATA.course=v);
+      add(pic);add(sheet);add(image('assets/ui.png'),v=>DATA.ui=v);add(image('assets/lab.png'),v=>DATA.lab=v);add(json('quests/course.json'),v=>DATA.course=v);
       Promise.all([pic,sheet]).then(walk,()=>{});
       list.forEach((f,i)=>add(json('quests/'+f),v=>DATA.quests[i]=v));
       for(const f of['600 20px "Pixelify Sans"','400 20px "Alegreya Sans"','700 20px "Alegreya Sans"'])add(Promise.race([document.fonts.load(f),new Promise(r=>setTimeout(r,4000))]).catch(()=>{})); // text still shows without them
       await Promise.all(all);
       // 2. scripts, in order: to 60%
-      const js=['art','world','shaders'];for(let i=0;i<js.length;i++){await script(`js/${js[i]}.js`);set(.45+.05*(i+1),'Unrolling the map…')}
+      const js=['art','world','shaders','labs/circuit','labs/forces'];for(let i=0;i<js.length;i++){await script(`js/${js[i]}.js`);set(.45+.05*(i+1),'Unrolling the map…')}
       // 3. paint: to 85%
       await paintAll(p=>set(.6+.25*p,'Painting the village…'));
       // 4. shaders and game code: to 95%

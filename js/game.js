@@ -1,15 +1,17 @@
 /* ---------- Game layer. Runs any quest module: it knows step types, never a particular lesson.
-   Step types: talk, explore, catch, craft, cook, wait, order. Add one in TYPES to extend it. ---------- */
+   Step types: talk, explore, catch, craft, cook, wait, order, lab. Add one in TYPES to extend it. ---------- */
 const GAME=(()=>{
-const $=i=>document.getElementById(i),KEY='neko-quest-v2',wait=ms=>new Promise(r=>setTimeout(r,ms)),rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),any=a=>a[rint(0,a.length-1)];
+const $=i=>document.getElementById(i),KEY='neko-quest-v3',wait=ms=>new Promise(r=>setTimeout(r,ms)),rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),any=a=>a[rint(0,a.length-1)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // profile = carried between quests; run = this attempt
-const newProfile=()=>({name:'',charm:'star',easy:true,sound:true,coins:0,xp:0,stamps:{},done:{}});
-const newRun=q=>({quest:q.id,step:0,bag:{},fav:q.secret?any(Object.keys(q.secret.clues)):null,top:null,used:null,seed:rint(1,1e9),took:[],seen:[],inside:false,stars:{},slips:0,free:false});
+const newProfile=()=>({name:'',charm:'star',easy:true,sound:true,read:false,coins:0,xp:0,stamps:{},done:{}});
+const newRun=q=>({quest:q.id,step:0,bag:{},fav:q.secret?any(Object.keys(q.secret.clues)):null,top:null,used:null,seed:rint(1,1e9),took:[],seen:[],inside:false,stars:{},slips:0,lv:0,lit:q.home.lit?[...q.home.lit]:null,free:false});
 let QS=[],Q=null,P=newProfile(),G=null;
-const save=()=>{try{sessionStorage.setItem(KEY,JSON.stringify({P,G}))}catch(e){}};
+let RUNS={}; // unfinished quests, so changing module loses nothing
+const save=()=>{if(G)RUNS[G.quest]=G;try{localStorage.setItem(KEY,JSON.stringify({P,RUNS,now:G&&G.quest}))}catch(e){}};
 // menu pictures: full-quality art from assets/ui.png
-const pics={};const pic=n=>{if(!pics[n]){const[x,y,w,h]=DATA.sprites.ui[n]||DATA.sprites.ui.i_star,c=mk(w,h);c.drawImage(DATA.ui,x,y,w,h,0,0,w,h);pics[n]=c.canvas.toDataURL()}return`<img class="px" alt="" src="${pics[n]}">`};
+const spot_=n=>{const u=DATA.sprites.ui[n];if(u)return[u[4]?DATA.lab:DATA.ui,...u.slice(0,4)];const f=n.startsWith('face_')?n.slice(5)+'0':n,r=R[f]||R.i_star;return[atlas.canvas,r.x,r.y,r.w,r.h]};
+const pics={};const pic=n=>{if(!pics[n]){const[im,x,y,w,h]=spot_(n),z=im===atlas.canvas?3:1,m=Math.max(w,h),c=mk(m*z,m*z);c.imageSmoothingEnabled=false;c.drawImage(im,x,y,w,h,(m-w)/2*z,(m-h)/2*z,w*z,h*z);pics[n]=c.canvas.toDataURL()}return`<img class="px" alt="" src="${pics[n]}">`};
 const ico=n=>pic('i_'+n);
 // sounds: tiny square-wave notes
 let AC=null;const note=(f,t=0,d=.09,v=.045,ty='square')=>{if(!P.sound||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0005,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d)};
@@ -26,10 +28,11 @@ const fill=s=>s.replaceAll('{name}',P.name.replaceAll('*','')).replaceAll('{clue
 const sync=()=>{ENG.busy=!$('modal').hidden||!$('dlg').hidden||!$('fade').classList.contains('gone');if(ENG.busy){ENG.hero.path=[];ENG.hero.cb=null}};
 
 /* --- talking --- */
-const face=n=>{const c=Q.cast[n];$('face').innerHTML=pic('face_'+(c.sprite||n));$('name').textContent=c.name};
-function say(n,line,opts){return new Promise(res=>{face(n);$('dlg').hidden=false;$('more').hidden=!!opts;$('opts').innerHTML='';sync();const t=fill(line),len=[...t.replaceAll('*','')].length;let i=0;const L=$('line');clearInterval(say.t);
+const face=n=>{const c=Q.cast[n],s=c.sprite||n;$('face').innerHTML=pic(s==='pip'?'pip0':'face_'+s);$('name').textContent=c.name};
+const canRead='speechSynthesis'in self,speak=t=>{if(!P.read||!canRead)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replaceAll('*',''));u.lang='en';u.rate=.92;speechSynthesis.speak(u)}catch(e){}},hush=()=>{try{canRead&&speechSynthesis.cancel()}catch(e){}};
+function say(n,line,opts){return new Promise(res=>{face(n);speak(fill(line)+(opts?'. '+opts.join(', or '):''));$('dlg').hidden=false;$('more').hidden=!!opts;$('opts').innerHTML='';sync();const t=fill(line),len=[...t.replaceAll('*','')].length;let i=0;const L=$('line');clearInterval(say.t);
   if(ENG.calm)i=len;L.innerHTML=rich(t,i);say.t=setInterval(()=>{i=Math.min(len,i+2);L.innerHTML=rich(t,i);if(i>=len)clearInterval(say.t)},28);
-  const end=v=>{clearInterval(say.t);$('dlg').onclick=null;removeEventListener('keydown',key);$('dlg').hidden=true;sfx.tap();sync();res(v)};
+  const end=v=>{hush();clearInterval(say.t);$('dlg').onclick=null;removeEventListener('keydown',key);$('dlg').hidden=true;sfx.tap();sync();res(v)};
   const nx=()=>{if(opts)return;if(i<len){i=len;L.innerHTML=rich(t)}else end()},key=e=>{if((e.key===' '||e.key==='Enter')&&!opts){e.preventDefault();nx()}};
   $('dlg').onclick=nx;addEventListener('keydown',key);
   if(opts)opts.forEach((o,k)=>{const b=document.createElement('button');b.className='btn alt';b.textContent=o;b.onclick=e=>{e.stopPropagation();end(k)};$('opts').append(b)})})}
@@ -40,12 +43,14 @@ const fade=async(t,fn)=>{$('msg').textContent=t;$('msg').hidden=false;$('fade').
 /* --- places in the village that a quest can use by name: x, z, bubble height, where to stand, picture, sprite --- */
 const PLACES={gate:{x:16,z:7.45,y:4.7,to:[16,6.6],icon:'gate'},well:{x:19.3,z:16.9,y:1.9,to:[19.5,18.5],icon:'drop'},
   table:{x:17.95,z:20.55,y:1.5,to:[17.95,19.5],icon:'craft',sprite:'s_table'},board:{x:19.3,z:20.55,y:1.7,to:[19.3,19.5],sprite:'s_board'},
+  lantern:{x:21.4,z:14.6,y:3.35,to:[20.9,15.6],icon:'lantern'},stall:{x:12.1,z:19.4,y:3.1,to:[12.2,20.4],icon:'lantern'},farlamp:{x:28.2,z:15.4,y:3.35,to:[28.3,16.5],icon:'lantern'},shrine:{x:16,z:5.8,y:4.3,to:[16,6.4],icon:'lantern'},garden:{x:14.9,z:20.6,y:2.4,to:[15.6,20.8],icon:'lantern'},
+  westroad:{x:9.8,z:16.9,y:2.7,to:[10.9,17.3],icon:'push'},bridge:{x:20.6,z:16.6,y:2.8,to:[20.7,17.6],icon:'push'},eastroad:{x:30.2,z:16.6,y:2.9,to:[30.3,17.5],icon:'push'},tower:{x:33.6,z:15.9,y:4.2,to:[33.4,17],icon:'push'},
   pan:{x:20.65,z:20.55,y:1.75,to:[20.65,19.5],sprite:'s_pan',smoke:1},kettle:{x:22,z:20.55,y:2.95,to:[22,19.5],sprite:'s_kettle',smoke:1}};
 const step=()=>!G||G.free?null:Q.steps[G.step],ofType=t=>{const s=step();return s&&s.type===t?s:null};
-const spot=(n,o)=>({id:n,...PLACES[n],h:PLACES[n].icon?ico(PLACES[n].icon):'',...o});
+const spot=(n,o)=>({id:n,...PLACES[n],h:PLACES[n].icon==='lantern'?pic('e_lantern_off'):PLACES[n].icon==='push'?pic('push1'):PLACES[n].icon?ico(PLACES[n].icon):'',...o});
 const at=n=>ENG.VILLAGE.npcs.find(p=>p.id===n);
 const person=(n,o)=>{const p=at(n),c=Q.cast[n];return{id:n,get x(){return p.x},y:1.95,z:p.z,get to(){return c.wander?[p.x,p.z+.95]:c.stand},h:ico('talk'),...o}};
-const next=()=>{G.step++;stuck=0;guide=0;save();hud();bubs();const s=step();if(!s)return reward();TYPES[s.type].auto?.(s)};
+const next=()=>{G.step++;G.lv=0;stuck=0;guide=0;save();hud();bubs();const s=step();if(!s)return reward();TYPES[s.type].auto?.(s)};
 const TYPES={
   talk:{bubbles:s=>[person(s.who,{goal:1,act:async()=>{await talk(s.lines);next()}})]},
   explore:{bubbles:s=>[spot('gate',{goal:1,act:enterWoods})]},
@@ -53,11 +58,13 @@ const TYPES={
   craft:{bubbles:s=>[spot('table',{goal:1,act:()=>craft(s)})]},
   cook:{bubbles:cookEnts},
   wait:{bubbles:s=>[spot('table',{goal:1,act:()=>waitGame(s)})],auto:s=>waitGame(s)},
+  lab:{bubbles:s=>[spot(s.at,{goal:1,act:()=>labGame(s)})]},
   order:{bubbles:s=>[person(s.who,{goal:1,act:async()=>{await talk(s.lines);orderGame(s)}})]}};
 const ents=()=>{ // everything that can be tapped right now
   if(!G)return[];if(inWoods())return woodEnts();const s=step(),o=s?TYPES[s.type].bubbles(s):[];
   if(!s){for(const n in Q.cast)if(at(n))o.push(person(n,{act:()=>say(n,Q.cast[n].idle)}));if(Q.steps.some(s=>s.type==='explore'))o.push(spot('gate',{act:enterWoods}))}
   else{const p=Q.steps.slice(0,G.step).reverse().find(p=>p.remind);if(p&&G.step<=Q.steps.findIndex(s=>s.type==='explore'))o.push(person(p.remind[0],{act:()=>say(...p.remind)}))}
+  const h=ENG.hero;if(Math.hypot(h.x-13.6,h.z-15)<3.2||G.free)o.push({id:'modules',x:13.6,y:2.3,z:14,to:[13.9,14.9],h:ico('gate').replace(/src="[^"]*"/,pic('w_board').match(/src="[^"]*"/)[0]),act:modulesBoard});
   return o};
 const woodsStep=()=>ofType('explore')||Q.steps.find(s=>s.type==='explore');
 
@@ -99,11 +106,12 @@ function makeWoods(sd,W_=woodsStep()){let s=sd;const rn=()=>{s=(s*1664525+101390
   const okay=items.every(t=>seen.has((t.z|0)*w+(t.x|0)))&&seen.has((T.z|0)*w+(T.x|0));
   return{...o,W:w,D:d,can,heightAt:ht,npcs:[],lights:gl,bounds:[8,w-8,8,d-7],rooms,links,items,T,C,exit,puffs,okay,start:[st.cx,st.cz]}}
 const any2=(a,k)=>a[(k|0)%a.length];
+const homeLook=()=>({season:(G&&G.free?Q.after:Q.home).season,time:(G&&G.free?Q.after:Q.home).time,lit:G&&!G.free&&G.lit?G.lit:null});
 const woodSeason=()=>{const a=woodsStep().seasons||['spring','summer','autumn'];return a[G.seed%a.length]};
 async function enterWoods(){const s=ofType('explore'),w=woodsStep();if(s)await talk(s.lines);else{G.seed=rint(1,1e9);G.took=[];G.seen=[]}
   const n=woodSeason();await fade(`${w.title}\n…it is ${n} in here!`,openWoods);toast('Walk into things to pick them up')}
-function openWoods(){if(F)ENG.free(F);let n=0;do{if(n++)G.seed=(G.seed*7+13)%1e9|0;F=makeWoods(G.seed)}while(!F.okay&&n<9);G.inside=true;ENG.setLook({season:woodSeason(),time:G.seed%2?'dusk':'noon'});ENG.enter(F,F.start[0],F.start[1]+.3,'n');idle=0;save();hud();bubs()}
-const goHome=async()=>{const s=ofType('explore');await fade('Back to the village',()=>{G.inside=false;ENG.setLook(G.free?Q.after:Q.home);s?ENG.enter(ENG.VILLAGE,15,18.9,'w'):ENG.enter(ENG.VILLAGE,16,6.2,'s')});if(s){stamp(s.stamp);next()}else{hud();bubs()}};
+function openWoods(){if(F)ENG.free(F);let n=0;do{if(n++)G.seed=(G.seed*7+13)%1e9|0;F=makeWoods(G.seed)}while(!F.okay&&n<9);G.inside=true;ENG.setLook({season:woodSeason(),time:woodsStep().time||(G.seed%2?'dusk':'noon')});ENG.enter(F,F.start[0],F.start[1]+.3,'n');idle=0;save();hud();bubs()}
+const goHome=async()=>{const s=ofType('explore');await fade('Back to the village',()=>{G.inside=false;ENG.setLook(homeLook());s?ENG.enter(ENG.VILLAGE,15,18.9,'w'):ENG.enter(ENG.VILLAGE,16,6.2,'s')});if(s){stamp(s.stamp);next()}else{hud();bubs()}};
 const listDone=()=>{const g=woodsStep().gather;return Object.keys(g).every(k=>has(k,g[k]))};
 const here=t=>!G.took.includes(t.id)&&!(t.top&&G.top===t.k);
 function woodEnts(){const o=[];if(!F)return o;const w=woodsStep(),done=listDone(),fr=G.free;
@@ -166,6 +174,30 @@ const slip=j=>{G.slips++;sfx.bad();toast(esc(j.late),2600);save();bubs()};
 const finish=(s,j)=>{take(j.in);give(j.out);stamp(j.stamp);toast(esc(j.fact),3000);const made=s.jobs.filter(a=>!s.jobs.some(b=>b.in===a.out));save();if(made.every(a=>has(a.out))){if(s.star)G.stars[s.star]=G.slips?0:1;next()}else bubs()};
 function cookStep(dt){const s=ofType('cook');if(!s||ENG.busy)return;let ch=0;for(const j of s.jobs)if(j.do==='timer'&&j.at in K){const a=zone(K[j.at],j);K[j.at]+=dt/j.secs[lvl()];if(K[j.at]>1.12){delete K[j.at];return slip(j)}const b=zone(K[j.at],j);if(a!==b){ch=1;if(b==='good'){note(880);note(1175,.09)}}const e=document.querySelector(`[data-g=${j.at}] .gauge b`);if(e)e.style.left=Math.min(1,K[j.at])*100+'%'}if(ch)bubs()}
 
+/* --- lab: a run of small puzzles from js/labs. Beats: guess, try, see, say why --- */
+let LAB=null;
+function labGame(s){const L=s.levels[G.lv],easy=P.easy;let ready=!L.guess,box;if(LAB)LAB.stop();if(!G.lv)G.miss=0;
+  modal(`<div class="lh"><button class="btn alt x" id="lx" aria-label="Leave">Back</button><h2>${esc(L.title)}</h2><span class="dots">${s.levels.length>1?s.levels.map((_,i)=>`<i class="${i<G.lv?'on':i===G.lv?'now':''}"></i>`).join(''):''}</span></div><div id="lab"></div><div class="pipbar"><div id="pip"></div><p id="ltalk" aria-live="polite"></p></div><div class="row" id="lbtn"></div>`,'lab');
+  const tell=(t,m='')=>{$('ltalk').innerHTML=rich(fill(t));$('pip').innerHTML=pic({cheer:'pip4',comfort:'pip5',think:'pip3'}[m]||'pip0');$('pip').className=m;speak(fill(t))},btns=(a,f)=>{$('lbtn').innerHTML='';a.forEach((t,i)=>{const b=document.createElement('button'),o=t.html!=null;b.className='btn '+(o?(t.cls==='go'?'':'alt '+(t.cls||'')):i||a.length>1?'alt':'');if(o)b.innerHTML=t.html;else b.textContent=t;b.disabled=!!t.off;b.onclick=()=>f(i,b);$('lbtn').append(b)})};
+  const count=n=>{if(n!=null&&ready&&LAB)$('lbtn').innerHTML=`<span class="left">${ico('wire')}<b>${n} wire${n===1?'':'s'} left</b></span>`};let leftN=null;
+  const go=()=>{ready=true;tell(L.say);$('lbtn').innerHTML='';count(leftN);LAB.go()};
+  const nextLv=()=>{G.lv++;save();if(G.lv<s.levels.length)return labGame(s);LAB.stop();LAB=null;hush();for(const k in s.use||{})take(k,s.use[k]);if(s.star)G.stars[s.star]=G.miss?0:1;if(s.light&&G.lit){G.lit=[...G.lit,...s.light];ENG.setLook(homeLook())}shut();stamp(s.stamp);next()};
+  const why=()=>{const w=L.why;tell(w.q,'think');btns(w.a,(i,b)=>{if(i===w.ok){sfx.win();tell(w.yes,'cheer');btns(['Next'],nextLv)}else{G.miss=(G.miss||0)+1;sfx.bad();b.disabled=true;tell(w.no[i]||'Not quite. Try another.','comfort')}})};
+  const api={calm:ENG.calm,easy,sfx,ready:()=>ready,say:tell,btns,pic,gong:()=>{note(196,0,1.6,.09,'sine');note(294,0,1.3,.05,'sine');note(392,.02,1,.035,'sine');note(98,0,1.9,.08,'triangle')},left:n=>{leftN=n;count(n)},
+    art(c,n,x,y,w,r){const[im,a,b,ww,hh]=spot_(n),h=w*hh/ww;c.imageSmoothingEnabled=im!==atlas.canvas;c.imageSmoothingQuality='high';if(r){c.save();c.translate(x,y);c.rotate(r);c.drawImage(im,a,b,ww,hh,-w/2,-h/2,w,h);c.restore()}else c.drawImage(im,a,b,ww,hh,x-w/2,y-h/2,w,h)},
+    solved(r){if(!r.clean)G.miss=(G.miss||0)+1;save();const ok=r.clean||L.kind!=='choose';tell(!ok&&r.say?r.say:L.after,ok?'cheer':'comfort');btns(['Next'],L.why?why:nextLv)}};
+  LAB=LABS[s.game].mount($('lab'),L,api);
+  leftN!=null&&count(leftN);if(L.guess){tell(L.guess.q,'think');btns(L.guess.a,i=>{sfx.tap();go()})}else go();
+  $('lx').onclick=()=>{LAB&&LAB.stop();LAB=null;hush();save();shut()}}
+// a safe activity for the kitchen table
+function tryHome(){const t=Q.tryhome;modal(`<h2>${esc(t.title)}</h2>${t.draw?'<canvas id="th" width="600" height="380"></canvas>':''}<ol class="steps">${t.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="safe"><b>Stay safe.</b> ${esc(t.safe)}</p><button class="btn" id="tc">Close</button>`);$('tc').onclick=()=>{hush();shut()};speak(t.steps.join(' ')+' Stay safe. '+t.safe);if(t.draw==='bulb')drawBulb($('th').getContext('2d'))}
+// bulb tip on the bump; foil from the bulb's metal side down to the flat end
+function drawBulb(c){const I='#2c2a36',r=(x,y,w,h,k)=>{c.fillStyle=I;c.fillRect(x-5,y-5,w+10,h+10);c.fillStyle=k;c.fillRect(x,y,w,h)};c.fillStyle='#fdf0dc';c.fillRect(0,0,600,380);
+  c.lineJoin='round';for(const[w,k]of[[24,I],[14,'#c9cdda']]){c.lineWidth=w;c.strokeStyle=k;c.beginPath();c.moveTo(246,150);c.lineTo(150,150);c.lineTo(150,350);c.lineTo(270,350);c.stroke()}
+  r(230,204,90,136,'#f0b04a');r(230,226,90,26,'#5f6690');r(258,190,34,14,'#d5d9e8');c.fillStyle='#fdf6ee';c.fillRect(263,268,24,5);c.fillRect(272.5,258.5,5,24);c.fillRect(263,318,24,5);
+  r(252,126,46,46,'#b9bdcc');for(let i=0;i<3;i++){c.fillStyle=I;c.fillRect(252,136+i*12,46,3)}r(266,172,18,12,'#7b81a0');c.fillStyle=I;c.beginPath();c.arc(275,78,52,0,7);c.fill();c.fillStyle='#ffe9a8';c.beginPath();c.arc(275,78,46,0,7);c.fill();c.strokeStyle='#e0952f';c.lineWidth=5;c.beginPath();c.moveTo(262,120);c.lineTo(258,82);c.lineTo(275,70);c.lineTo(292,82);c.lineTo(288,120);c.stroke();
+  c.fillStyle=I;c.font='700 24px "Alegreya Sans",sans-serif';c.textBaseline='middle';const l=(t,x,y,X,Y)=>{c.lineWidth=3;c.strokeStyle=I;c.beginPath();c.moveTo(x-8,y);c.lineTo(X,Y);c.stroke();c.fillText(t,x,y)};l('Small torch bulb',380,60,330,70);l('Metal side of the bulb',380,140,304,146);l('Tip touches the bump',380,196,298,186);l('AA battery',380,270,328,270);c.textAlign='right';c.fillText('Kitchen foil',128,250);c.textAlign='left'}
+
 /* --- recall, then reward --- */
 function orderGame(s){const want=s.order,mix=[...want].sort(()=>Math.random()-.5);let n=0;if(mix.every((m,i)=>m===want[i]))mix.reverse();
   modal(`<h2>${esc(s.title)}</h2><p>${rich(s.say)}</p><div class="row">${mix.map(m=>`<button class="big" style="flex-basis:42%" data-i="${want.indexOf(m)}" data-k="${m.icon}">${ico(m.icon)}<span>${esc(m.text)}</span></button>`).join('')}</div><p id="om">What came first?</p>`);
@@ -175,15 +207,19 @@ const rank=()=>{const a=DATA.course.ranks,i=a.reduce((m,r,k)=>P.xp>=r[0]?k:m,0);
 const starRow=()=>`<div class="stars">${Object.entries(Q.stars).map(([k,n])=>`<figure class="${G.stars[k]?'':'no'}">${ico('star')}<span>${esc(n)}</span></figure>`).join('')}</div>`;
 const xpBar=()=>{const r=rank();return`<p><b>${esc(r.n)}</b>, ${P.xp} points${r.to?`. Next: ${esc(r.to[1])} at ${r.to[0]}`:''}</p><div class="bar"><i style="width:${Math.round(r.p*100)}%"></i></div>`};
 const open_=q=>(q.requires||[]).every(id=>P.done[id]);
-const upNext=()=>QS.find(q=>!P.done[q.id]&&open_(q)&&q!==Q);
-const nextCard=()=>{const q=upNext();if(q)return`<div class="next"><b>New quest: ${esc(q.title)}</b><div style="margin-top:8px"><button class="btn" data-quest="${esc(q.id)}">Start</button></div></div>`;const s=DATA.course.soon[0];return s?`<div class="next"><b>Next quest: ${esc(s.title)}</b><p class="small">${esc(s.text)} Coming soon.</p></div>`:''};
-const wireNext=()=>$('box').querySelectorAll('[data-quest]').forEach(b=>b.onclick=()=>begin(QS.find(q=>q.id===b.dataset.quest)));
+const MODS=()=>DATA.course.modules,modOf=q=>MODS().find(m=>m.quests.includes(q.id))||MODS()[0],qOf=id=>QS.find(q=>q.id===id);
+const inMod=m=>m.quests.map(qOf).filter(Boolean),fresh_=m=>inMod(m).find(q=>!P.done[q.id]&&open_(q)),upNext=()=>{const q=fresh_(modOf(Q));return q&&q!==Q?q:null};
+const nextCard=()=>{const q=upNext();if(q)return`<div class="next"><b>New quest: ${esc(q.title)}</b><div style="margin-top:8px"><button class="btn" data-quest="${esc(q.id)}">Start</button></div></div>`;const s=modOf(Q).soon;return s?`<div class="next"><p class="small">${esc(s)}</p></div>`:''};
+const modCards=()=>`<div class="mods">${MODS().map(m=>{const a=inMod(m),d=a.filter(q=>P.done[q.id]).length;return`<button class="mod" data-m="${m.id}" ${a.length?'':'disabled'}>${pic(m.icon)}<span><b>${esc(m.title)}</b><small>${esc(m.text)}</small><em>${a.length?(d===a.length?'Finished! Play again':a.some(q=>RUNS[q.id]&&!P.done[q.id])?'Continue':d?`${d} of ${a.length} done`:'New'):esc(m.soon||'Coming soon')}</em></span></button>`}).join('')}</div>`;
+const wireMods=()=>$('box').querySelectorAll('.mod').forEach(b=>b.onclick=()=>{const m=MODS().find(m=>m.id===b.dataset.m),q=fresh_(m)||inMod(m)[0];sfx.win();if(G&&G.quest===q.id&&!G.free)return shut();begin(q,RUNS[q.id]&&!RUNS[q.id].free)});
+function modulesBoard(){modal(`<h2>What do you want to learn?</h2>${modCards()}<button class="btn alt" id="mc">Close</button>`);wireMods();$('mc').onclick=shut}
+const wireNext=()=>$('box').querySelectorAll('[data-quest]').forEach(b=>b.onclick=()=>begin(qOf(b.dataset.quest)));
 function reward(){const first=!P.done[Q.id],n=Object.values(G.stars).filter(Boolean).length,best=(P.done[Q.id]||{}).stars||0;P.xp+=DATA.course.points.star*Math.max(0,n-best);if(first)P.coins+=DATA.course.coins.quest;P.done[Q.id]={stars:Math.max(best,n)};G.free=true;G.top=null;save();hud();bubs();
-  fade(Q.after.fade,()=>{ENG.setLook(Q.after);const c=ENG.hero;ENG.enter(ENG.VILLAGE,c.x,c.z,'s')}).then(()=>{party=9;sfx.win();setTimeout(()=>{modal(`<h2>Quest complete!</h2>${starRow()}${xpBar()}<p>${esc(Q.after.text)}</p>${nextCard()}<div class="row"><button class="btn" id="rk">Explore</button><button class="btn alt" id="ra">Play again</button></div>`);wireNext();$('rk').onclick=()=>{shut();toast('Tap the chat bubbles to visit your friends')};$('ra').onclick=()=>begin(Q)},1600)})}
+  fade(Q.after.fade,()=>{ENG.setLook(homeLook());const c=ENG.hero;ENG.enter(ENG.VILLAGE,c.x,c.z,'s')}).then(()=>{party=9;sfx.win();setTimeout(()=>{modal(`<h2>Quest complete!</h2>${(s=>s?`<div class="seal">${pic(s)}</div>`:'')((Object.values(Q.stamps)[0]||[])[2])}${starRow()}${xpBar()}<p>${esc(Q.after.text)}</p>${nextCard()}<div class="row"><button class="btn" id="rk">Explore</button>${Q.tryhome?'<button class="btn alt" id="rt">Try it at home</button>':''}<button class="btn alt" id="rm">Other subjects</button></div>`);wireNext();if($('rt'))$('rt').onclick=tryHome;$('rm').onclick=modulesBoard;$('rk').onclick=()=>{shut();toast('Tap the chat bubbles to visit your friends')}},1600)})}
 // load a quest module into the village
 function load(q){Q=q;ENG.VILLAGE.npcs=Object.entries(q.cast).filter(([,c])=>c.stand).map(([id,c])=>({id,n:c.sprite||id,x:c.x,z:c.z,dir:c.dir,home:c.dir,wander:c.wander,v:1,go:0}))}
-function begin(q){load(q);G=newRun(q);stuck=guide=0;trail=[];for(const k in K)delete K[k];save();shut();fade(q.title,()=>{ENG.setLook(q.home);ENG.enter(ENG.VILLAGE,16,18.9)}).then(()=>{hud();bubs();toast('Tap the gold bubble to begin',3000)})}
-function journal(){modal(`<h2>${esc(P.name)}'s quest book</h2>${xpBar()}<p><b>${esc(Q.title)}</b></p><div class="stamps">${Object.entries(Q.stamps).map(([k,[n,d]])=>`<div class="${mine().includes(k)?'on':''}"><b>${esc(n)}</b>${esc(d)}</div>`).join('')}</div>${P.done[Q.id]?`<p class="small">Recipe: ${esc(Q.summary)}</p>`:''}${nextCard()}<button class="btn" id="jc">Close</button>`);wireNext();$('jc').onclick=shut}
+function begin(q,resumeIt){if(G)save();load(q);G=resumeIt?RUNS[q.id]:newRun(q);stuck=guide=0;trail=[];pip=null;for(const k in K)delete K[k];save();shut();fade(q.title,()=>{if(G.inside)return openWoods();ENG.setLook(homeLook());ENG.enter(ENG.VILLAGE,16,18.9)}).then(()=>{hud();bubs();if(!G.inside)toast('Tap the gold bubble to begin',3000)})}
+function journal(){modal(`<h2>${esc(P.name)}'s quest book</h2>${xpBar()}<p><b>${esc(Q.title)}</b></p><div class="stamps">${Object.entries(Q.stamps).map(([k,[n,d,p]])=>`<div class="${mine().includes(k)?'on':''}">${p?pic(p):''}<b>${esc(n)}</b>${esc(d)}</div>`).join('')}</div>${P.done[Q.id]?`<p class="small">You learned: ${esc(Q.summary)}</p>`:''}${nextCard()}<div class="row">${P.done[Q.id]&&Q.tryhome?'<button class="btn alt" id="jt">Try it at home</button>':''}<button class="btn alt" id="jm">Change subject</button><button class="btn" id="jc">Close</button></div>`);wireNext();$('jc').onclick=shut;$('jm').onclick=modulesBoard;if($('jt'))$('jt').onclick=tryHome}
 
 /* --- help note: what to do, how, what is missing, and the clue --- */
 const heard=()=>Q.steps.slice(0,G.step).filter(s=>s.remind).pop();
@@ -195,10 +231,11 @@ function help(){stuck=0;$('bHelp').classList.remove('nudge');const s=step(),n=Q.
 
 /* --- first run: name, charm, pace --- */
 function title(){modal(`<h1>${esc(DATA.course.title)}</h1><p style="font-size:20px">${esc(DATA.course.tagline)}</p><button class="btn" id="go">${G?'Continue':'Play'}</button>`,'title');$('go').onclick=()=>{sfx.win();if(G)resume();else ask1()}}
-function ask1(){modal(`<h2>What is your chef name?</h2><p class="small">Use a nickname, not your real name.</p><input type="text" id="nm" maxlength="12" autocomplete="off" aria-label="Chef name" value="${esc(P.name)}"><div class="row"><button class="btn alt" id="rn">Surprise me</button><button class="btn" id="ok">Next</button></div>`);
+function ask1(){modal(`<h2>What is your name?</h2><p class="small">Use a nickname, not your real name.</p><input type="text" id="nm" maxlength="12" autocomplete="off" aria-label="Nickname" value="${esc(P.name)}"><div class="row"><button class="btn alt" id="rn">Surprise me</button><button class="btn" id="ok">Next</button></div>`);
   $('rn').onclick=()=>{$('nm').value=any(DATA.course.nicknames);sfx.tap()};const ok=()=>{P.name=$('nm').value.trim()||any(DATA.course.nicknames);sfx.pick();ask2()};$('ok').onclick=ok;$('nm').onkeydown=e=>{if(e.key==='Enter')ok()}}
 function ask2(){modal(`<h2>Pick a lucky charm</h2><p>It will sparkle behind you, ${esc(P.name)}.</p><div class="row">${[['star','Star'],['bell','Bell'],['leaf','Leaf']].map(([k,n])=>`<button class="big" data-k="${k}">${ico(k)}<span>${n}</span></button>`).join('')}</div>`);$('box').onclick=e=>{const b=e.target.closest('.big');if(!b)return;$('box').onclick=null;P.charm=b.dataset.k;sfx.pick();ask3()}}
-function ask3(){modal(`<h2>How do you like to play?</h2><div class="row"><button class="big" data-k="1">${ico('leaf')}<span>Relaxed</span><small>Slower pots, more time</small></button><button class="big" data-k="0">${ico('hot')}<span>Speedy</span><small>Quick pots, more leaves</small></button></div>`);$('box').onclick=e=>{const b=e.target.closest('.big');if(!b)return;$('box').onclick=null;P.easy=b.dataset.k==='1';G=newRun(Q);save();sfx.win();shut();hud();bubs();toast(`Welcome, ${esc(P.name)}! Tap the gold bubble to begin`,3600)}}
+function ask3(){modal(`<h2>How do you like to play?</h2><div class="row"><button class="big" data-k="1">${ico('leaf')}<span>Relaxed</span><small>Slower pots, more time</small></button><button class="big" data-k="0">${ico('hot')}<span>Speedy</span><small>Quick pots, more leaves</small></button></div>`);$('box').onclick=e=>{const b=e.target.closest('.big');if(!b)return;$('box').onclick=null;P.easy=b.dataset.k==='1';save();sfx.pick();ask4()}}
+function ask4(){modal(`<h2>What do you want to learn?</h2><p>You can change this any time at the notice board.</p>${modCards()}${canRead?`<label class="rd"><input type="checkbox" id="rd" ${P.read?'checked':''}> Read the words to me</label>`:''}`);wireMods();if($('rd'))$('rd').onchange=e=>{P.read=e.target.checked;save();speak('I will read to you.')}}
 function resume(){shut();if(G.inside)fade('Back into the woods',openWoods).then(()=>{hud();bubs()});else if(!G.free&&!step())reward();else{hud();bubs();const s=step();s&&TYPES[s.type].auto?.(s)}}
 
 /* --- heads-up display and world bubbles --- */
@@ -217,7 +254,7 @@ function drawMap(){const c=$('map').getContext('2d'),h=ENG.hero;c.fillStyle='#26
   if(!s.includes(n.i)&&h.x>n.x-1&&h.x<n.x+n.w+1&&h.z>n.z-1&&h.z<n.z+n.h+1){s.push(n.i);save()}}
 
 /* --- per-frame hooks --- */
-let idle=0,trail=[],guide=0,gt=0,stuck=0,party=0,mt=0,dizzy=0,sparks=[];
+let pip=null,idle=0,trail=[],guide=0,gt=0,stuck=0,party=0,mt=0,dizzy=0,sparks=[];
 function onStep(dt){cookStep(dt);if(G&&!G.free&&!ENG.busy&&!Object.keys(K).length){stuck+=dt;if(stuck>25)$('bHelp').classList.add('nudge')}if(guide>0&&!ENG.busy){guide-=dt;gt-=dt;if(gt<0){gt=.25;trail=target().slice(0,16)}if(guide<=0)trail=[]}if(party>0)party-=dt;const h=ENG.hero;if(h.mv&&!ENG.calm&&Math.random()<dt*9)sparks.push([h.x+Math.random()*.4-.2,h.y+.1+Math.random()*.5,h.z-.05,.7]);sparks=sparks.filter(s=>(s[3]-=dt)>0);
   ENG.shift=!$('dlg').hidden?1.6:0;for(const p of ENG.VILLAGE.npcs){p.hop=party>0;const X=h.x-p.x,Z=h.z-p.z,near=!inWoods()&&Math.hypot(X,Z)<2.3;p.go=0;
     if(near)p.dir=Math.abs(X)>Math.abs(Z)*1.1?(X>0?'e':'w'):Z>0?'s':'n';else if(p.wander&&!ENG.calm&&!ENG.busy&&(ENG.time()+p.x*0)%9<6){p.go=1;p.x+=p.v*dt*1.1;p.dir=p.v>0?'e':'w';if(p.x>p.wander[1])p.v=-1;if(p.x<p.wander[0])p.v=1}else p.dir=p.wander?'s':p.home}
@@ -228,19 +265,21 @@ function onStep(dt){cookStep(dt);if(G&&!G.free&&!ENG.busy&&!Object.keys(K).lengt
   place()}
 function hint(){const h=ENG.hero;let tg=null,bd=1e9;const c=[...F.items.filter(t=>!t.top&&here(t)),...(!woodsStep().guard||has(woodsStep().guard.item)?[]:[{x:F.T.x,z:F.T.z+1}])];if(listDone()||G.free)c.push({x:F.exit.x,z:F.exit.z-.6});
   for(const t of c){const d=Math.hypot(t.x-h.x,t.z-h.z);if(d<bd){bd=d;tg=t}}return tg?ENG.route(h.x,h.z,tg.x,tg.z).slice(0,9):[]}
+const S_dark=()=>!!ENG.S.lit&&!inWoods();
 const CH={star:[1.6,1.2,.35],bell:[1.7,.8,.3],leaf:[.6,1.5,.5]};
-function onActors(o,bit){const t=ENG.time();
+function onActors(o,bit){const t=ENG.time();if(Q.companion&&G){const h=ENG.hero,w=ENG.world;if(!pip||Math.hypot(pip.x-h.x,pip.z-h.z)>6)pip={x:h.x-.8,z:h.z-.3};const dx=h.x-pip.x,dz=h.z-.25-pip.z,d=Math.hypot(dx,dz);if(d>1){pip.x+=dx/d*Math.min(.09,d-1);pip.z+=dz/d*Math.min(.09,d-1)}ENG.card(o,pip.x,w.heightAt(pip.x,pip.z)+(ENG.calm?.1:.15+Math.sin(t*3)*.1),pip.z,'pip'+((t%3)>2.85?1:0),0,0,.85);if(S_dark())for(let i=0;i<5;i++)bit(pip.x+Math.sin(t*2+i*1.3)*.5,.35+w.heightAt(pip.x,pip.z)+Math.cos(t*1.7+i*2)*.3+.3,pip.z+.1,.03,[2.2,1.5,.4])}
   trail.flatMap(([x,z],i)=>i?[[(x+trail[i-1][0])/2,(z+trail[i-1][1])/2],[x,z]]:[[x,z]]).forEach(([x,z],i)=>{const g=.5+.5*Math.sin(t*6-i*.7);bit(x,ENG.world.heightAt(x,z)+.1+.12*g,z,.085+.05*g,i&1?[2.2,.62,.08]:[2.4,1.25,.12])})
   for(const[x,y,z,l]of sparks)bit(x,y,z,.03*l+.012,CH[P.charm]);
-  if(!inWoods()){for(const k in PLACES){const p=PLACES[k];p.sprite&&ENG.card(o,p.x,0,p.z,p.sprite)}if(Object.keys(P.done).length)ENG.card(o,9.4,0,19.9,'nobori',.04);
+  if(!inWoods()){for(const k in PLACES){const p=PLACES[k];p.sprite&&ENG.card(o,p.x,0,p.z,p.sprite)}for(const p of Q.props||[])if(G&&(p.from==null||G.free||G.step>=p.from)&&(p.to==null||!G.free&&G.step<p.to))ENG.card(o,p.x,ENG.world.heightAt(p.x,p.z)+(p.y||0),p.z,p.sprite,0,p.flip?1:0,p.k||1);
+    if(Object.keys(P.done).length)ENG.card(o,9.4,0,19.9,'nobori',.04);
     for(const k in K)if(PLACES[k].smoke)for(let i=0;i<10;i++){const a=(t*.9+i/10)%1,d=K[k]>.95?.12:.9,S=PLACES[k];bit(S.x+Math.sin(i*7+a*5)*.22,1.35+a*1.1,S.z+.05,.05*(1-a)+.015,[d,d,d*1.05])}
     if(party>0)for(let i=0;i<110;i++){const a=(t*.5+i*.137)%1;bit(9+(i*3.7)%14+Math.sin(t*2+i)*.4,7.5*(1-a),14+(i*2.3)%6,.055,[[1.5,.5,.45],[1.5,1.1,.3],[.5,1.1,.6],[.6,.7,1.5]][i&3])}return}
   for(const i of F.items){if(G.free||!here(i))continue;ENG.card(o,i.x,.12+Math.abs(Math.sin(t*2.4+i.id))*.16,i.z,'i_'+i.k,0,0,1.05);for(let k=0;k<2;k++){const a=(t*.7+k*.5+i.id*.3)%1;bit(i.x+Math.sin(k*9+i.id+t)*.4,.2+a*1.1,i.z+.1,.028*(1-a),[1.6,1.3,.6])}}
   const bl=(t%2.6)>2.45?1:0,gd=woodsStep().guard;if(gd)ENG.card(o,F.T.x,0,F.T.z,(Q.cast[gd.who].sprite||gd.who)+bl);ENG.card(o,F.C.x,0,F.C.z,'chest'+(G.took.includes('chest')?1:0));for(const p of F.puffs)ENG.card(o,p.x,Math.abs(Math.sin(t*4+p.a))*.3,p.z,'puff'+((t*4+p.a|0)&1));}
 function boot(){Object.assign(ENG,{onStep,onActors});
-  QS=DATA.quests.filter(q=>{const e=checkQuest(q,{pics:R,places:PLACES,types:TYPES});if(e.length)console.error('Quest '+q.id+' was skipped:\n'+e.join('\n'));return!e.length});
-  try{const o=JSON.parse(sessionStorage.getItem(KEY));if(o&&o.P){P={...newProfile(),...o.P};G=o.G&&QS.some(q=>q.id===o.G.quest)?o.G:null}}catch(e){}
+  QS=DATA.quests.filter(q=>{const e=checkQuest(q,{pics:R,places:PLACES,types:TYPES,labs:LABS});if(e.length)console.error('Quest '+q.id+' was skipped:\n'+e.join('\n'));return!e.length});
+  try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.P){P={...newProfile(),...o.P};for(const k in o.RUNS)if(qOf(k)&&o.RUNS[k].step<=qOf(k).steps.length)RUNS[k]=o.RUNS[k];G=RUNS[o.now]||null}}catch(e){}
   load(G?QS.find(q=>q.id===G.quest):QS[0]);$('quest').onclick=()=>{if(!ENG.busy)journal()};$('bHelp').onclick=()=>{if(!ENG.busy)help()};$('bSound').onclick=()=>{P.sound=!P.sound;save();hud()};
-  const lab=v=>{ENG.S.lab=v;$('panel').hidden=!v;ENG.ui()};$('bLook').onclick=()=>lab($('panel').hidden?1:0);$('bClose').onclick=()=>lab(0);let sure=0;$('bReset').onclick=()=>{if(!sure){sure=1;$('bReset').textContent='Tap again to erase progress';return}try{sessionStorage.removeItem(KEY)}catch(e){}location.reload()};
-  ENG.setLook(G&&G.free?Q.after:Q.home);title()}
-return{boot,help,rich,begin,get G(){return G},get P(){return P},get Q(){return Q},K,catchGame,craft,makeWoods,get F(){return F},use:id=>{const b=B.find(b=>b.id===id);b?look(b):0;return!!b},B:()=>B.map(b=>b.id)}})();window.GAME=GAME;
+  const lab=v=>{ENG.S.lab=v;$('panel').hidden=!v;ENG.ui()};$('bLook').onclick=()=>lab($('panel').hidden?1:0);$('bClose').onclick=()=>lab(0);let sure=0;$('bReset').onclick=()=>{if(!sure){sure=1;$('bReset').textContent='Tap again to erase progress';return}try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+  ENG.setLook(homeLook());$('bRead').hidden=!canRead;const rd=()=>$('bRead').textContent=P.read?'Stop reading aloud':'Read aloud';rd();$('bRead').onclick=()=>{P.read=!P.read;save();rd();P.read?speak('I will read to you.'):hush()};title()}
+return{boot,help,rich,begin,get LAB(){return LAB},labGame,modulesBoard,tryHome,get G(){return G},get P(){return P},get Q(){return Q},K,catchGame,craft,makeWoods,get F(){return F},place:id=>PLACES[id],use:id=>{const b=B.find(b=>b.id===id);b?look(b):0;return!!b},B:()=>B.map(b=>b.id)}})();window.GAME=GAME;

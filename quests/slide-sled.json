@@ -1,0 +1,310 @@
+{
+ "id": "slide-sled",
+ "title": "Slide the sled",
+ "requires": [],
+ "companion": "pip",
+ "home": {
+  "season": "winter",
+  "time": "noon"
+ },
+ "after": {
+  "season": "winter",
+  "time": "noon",
+  "fade": "The bell glides along…",
+  "text": "The great bell has reached the bridge."
+ },
+ "summary": "Rough ground rubs against moving things and slows them down. This is called friction. Smooth ground has less of it.",
+ "tryhome": {
+  "title": "The sliding race",
+  "steps": [
+   "Find a coin or a small toy, a smooth table and a towel.",
+   "Give it one gentle push on the table. See how far it slides.",
+   "Put the towel down. Give the same push. What changed?"
+  ],
+  "safe": "Slide things on a table or the floor, away from faces and glass."
+ },
+ "items": {},
+ "cast": {
+  "kid": {
+   "name": "Koto",
+   "x": 15.4,
+   "z": 15.7,
+   "dir": "s",
+   "stand": [
+    15.5,
+    16.6
+   ],
+   "wander": [
+    14.6,
+    17.2
+   ],
+   "idle": "What are you learning today?"
+  },
+  "shop": {
+   "name": "Mugi",
+   "x": 11.3,
+   "z": 18.8,
+   "dir": "s",
+   "stand": [
+    11.4,
+    20.4
+   ],
+   "idle": "Come by for a snack, {name}!"
+  },
+  "farmer": {
+   "name": "Tago",
+   "x": 29.2,
+   "z": 21.5,
+   "dir": "e",
+   "stand": [
+    29.2,
+    22.1
+   ],
+   "idle": "Hard work is easier with a clever idea."
+  },
+  "miko": {
+   "name": "Shio",
+   "x": 18.6,
+   "z": 13.6,
+   "dir": "s",
+   "stand": [
+    18.6,
+    14.5
+   ],
+   "idle": "The village is lucky to have you!"
+  },
+  "pip": {
+   "name": "Pip"
+  },
+  "guest": {
+   "name": "Grandpa Kuma",
+   "dir": "s",
+   "idle": "The old ways and the clever ways, together!",
+   "x": 11.9,
+   "z": 16.3,
+   "stand": [
+    12.2,
+    17.3
+   ]
+  }
+ },
+ "recipes": {},
+ "props": [
+  {
+   "sprite": "p_bellcart",
+   "x": 8.3,
+   "z": 16.2
+  },
+  {
+   "sprite": "p_sled",
+   "x": 10.2,
+   "z": 17.4
+  }
+ ],
+ "stamps": {
+  "rub": [
+   "Friction finder",
+   "Rough slows, smooth slides",
+   "st_friction"
+  ],
+  "stop": [
+   "Perfect stop",
+   "Planned a path"
+  ]
+ },
+ "stars": {
+  "flag": "Sharp guess",
+  "plan": "Good planner",
+  "think": "Clear thinking"
+ },
+ "steps": [
+  {
+   "id": "intro",
+   "type": "talk",
+   "who": "guest",
+   "goal": "Meet Grandpa Kuma on the west road",
+   "help": "He is on the left side of the village, by the road.",
+   "lines": [
+    [
+     "guest",
+     "Hello again, {name}! I brought the village a gift."
+    ],
+    [
+     "guest",
+     "A *great bell*! But it is so *heavy*, and the road is long."
+    ],
+    [
+     "pip",
+     "Let's slide it on a *sled*! We need to find the best ground."
+    ]
+   ]
+  },
+  {
+   "id": "race",
+   "type": "lab",
+   "game": "forces",
+   "at": "westroad",
+   "goal": "Test the sled",
+   "help": "The sled is on the west road.",
+   "stamp": "rub",
+   "star": "flag",
+   "levels": [
+    {
+     "kind": "race",
+     "title": "Sled race",
+     "lanes": [
+      "ice",
+      "gravel"
+     ],
+     "guess": {
+      "q": "*Same push* for both. Which sled slides *further*?",
+      "a": [
+       "On ice",
+       "On gravel"
+      ],
+      "ok": 0
+     },
+     "say": "Ready, set, *push*!",
+     "after": "The *ice* sled slid *much* further. The gravel stopped the other one fast.",
+     "why": {
+      "q": "Why did the gravel sled stop so soon?",
+      "a": [
+       "Rough ground rubs more",
+       "It was pushed less",
+       "Gravel is grey"
+      ],
+      "ok": 0,
+      "no": [
+       "",
+       "We gave them the *same push*. What else was different?",
+       "Colour can't stop a sled! *Feel* the ground in your mind."
+      ],
+      "yes": "Yes! Rough ground *rubs* against the sled. That rubbing is called *friction*."
+     }
+    },
+    {
+     "kind": "flag",
+     "title": "Snow",
+     "surface": "snow",
+     "marks": [
+      "ice"
+     ],
+     "say": "*Drag the flag* to where the sled will stop on *snow*. Then push!",
+     "after": "Snow rubs *more than ice*, but *less than gravel*."
+    },
+    {
+     "kind": "flag",
+     "title": "Grass",
+     "surface": "grass",
+     "marks": [
+      "ice",
+      "snow"
+     ],
+     "near": 1.3,
+     "say": "Now *grass*. Use the old marks to help you.",
+     "after": "Grass is rougher than snow, so the sled stops *sooner*."
+    }
+   ]
+  },
+  {
+   "id": "plan",
+   "type": "lab",
+   "game": "forces",
+   "at": "westroad",
+   "goal": "Plan the bell's path",
+   "help": "Back at the sled on the west road.",
+   "star": "plan",
+   "levels": [
+    {
+     "kind": "tiles",
+     "title": "Stop at the bridge",
+     "track": [
+      null,
+      null,
+      null,
+      "grass"
+     ],
+     "choices": [
+      "ice",
+      "snow",
+      "grass"
+     ],
+     "goal": [
+      11,
+      13
+     ],
+     "answer": [
+      "ice",
+      "ice",
+      "snow",
+      "grass"
+     ],
+     "say": "Choose the ground so the sled *stops in the green*.",
+     "after": "Smooth to *keep going*, rough to *slow down*."
+    }
+   ]
+  },
+  {
+   "id": "final",
+   "type": "lab",
+   "game": "forces",
+   "at": "westroad",
+   "goal": "Deliver the bell",
+   "help": "One last push!",
+   "stamp": "stop",
+   "star": "think",
+   "levels": [
+    {
+     "kind": "tiles",
+     "title": "Careful now",
+     "track": [
+      "ice",
+      null,
+      null,
+      null
+     ],
+     "choices": [
+      "ice",
+      "snow",
+      "grass",
+      "gravel"
+     ],
+     "goal": [
+      9.5,
+      10.5
+     ],
+     "answer": [
+      "ice",
+      "snow",
+      "snow",
+      "grass"
+     ],
+     "nohints": 1,
+     "say": "A *tiny* stopping place, and *no hints*. You can do it!",
+     "after": "A perfect stop, right by the bridge!"
+    }
+   ]
+  },
+  {
+   "id": "thanks",
+   "type": "talk",
+   "who": "guest",
+   "goal": "Tell Grandpa Kuma",
+   "help": "He is waiting on the west road.",
+   "lines": [
+    [
+     "guest",
+     "Wonderful! You used *friction* to steer without a rope."
+    ],
+    [
+     "pip",
+     "Too much friction stops you. But with *none*, you could never stop!"
+    ],
+    [
+     "guest",
+     "That is why we put *sand* on icy roads. Now, on to the *bridge*!"
+    ]
+   ]
+  }
+ ]
+}

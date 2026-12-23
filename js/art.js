@@ -201,3 +201,17 @@ const DIR=['s','sw','w','nw','n','ne','e','se'];
 for(const[n,[x,y,w,h,k=1,glow=0]]of Object.entries(DATA.sprites.sprites))paint(n,w,h,(px,em,c,e)=>{c.drawImage(DATA.sheet,x,y,w,h,0,0,w,h);
   if(glow){const d=c.getImageData(0,0,w,h).data;for(let i=0;i<w*h;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2];if(d[i*4+3]&&r>215&&g>95&&b<115&&r-b>120)em(i%w,i/w|0,1,1,1)}}},1,k);
 paint('nobori',22,96,(px,em,c)=>{px(3,1,3,94,w1);px(3,3,17,2,w1);px(6,5,14,62,RED);px(6,5,14,2,REDL);px(18,5,2,62,REDS);for(let i=0;i<4;i++){const y=11+i*14;px(9,y,8,2,'#fdf6ee');px(8,y+3,10,2,'#fdf6ee');px(11,y+5,4,4,'#fdf6ee')}outline(c,22,96)},1);
+/* ---------- Placeholder art for the science quests. A picture of the same name in assets/ui.png or sprites.png wins. ---------- */
+const spare=(n,w,h,fn,k)=>{if(!R[n])paint(n,w,h,fn,1,k)};
+spare('i_wire',48,48,(px,em,c)=>{for(let r=0;r<3;r++)for(let a=0;a<220;a++){const q=a/220*Math.PI*2,x=24+Math.cos(q)*(15-r*.5),y=18+r*6+Math.sin(q)*8;px(x|0,y|0,3,3,Math.sin(q)>.2?'#b9683f':'#e39a62')}px(38,30,8,3,'#e39a62');px(44,31,3,7,'#e39a62');px(5,12,3,8,'#e39a62');outline(c,48,48)},.67);
+const cell=(px,x,y,w,h)=>{px(x,y,w,h,'#f0b04a');px(x,y,w,h*.22|0,'#ffd98f');px(x,y+h*.78|0,w,h*.22|0,'#c98035');px(x+w*.16|0,y,w*.17|0,h,'#5f6690');px(x+w*.16|0,y,w*.17|0,h*.22|0,'#8b93bd');px(x+w,y+h*.28|0,5,h*.44|0,'#d5d9e8');px(x-3,y+2,3,h-4,'#aab0c6')};
+spare('i_battery',48,48,(px,em,c)=>{cell(px,7,14,32,20);outline(c,48,48)},.67);
+spare('e_battery',96,48,(px,em,c)=>{cell(px,8,8,78,32);outline(c,96,48)});
+const lamp=(on)=>(px,em,c)=>{const a=on?'#ffb95e':'#cfc8cf',l=on?'#fff0b8':'#e6e0e2',s=on?'#e98a45':'#a29caa';px(27,2,10,4,'#5a5c7a');
+  for(let y=0;y<36;y++){const w=8+Math.sqrt(1-((y-17.5)/18.5)**2)*17|0;px(32-w,6+y,w*2,1,a);px(32-w+3,6+y,w*.5|0,1,l);px(32+w-6,6+y,5,1,s)}for(let y=11;y<40;y+=6)px(12,y,40,1,s);if(on){px(24,16,14,16,'#fff6d2')}
+  px(16,43,32,8,'#b98768');px(16,43,32,2,'#d9a883');px(16,49,32,2,'#8a5f56');px(10,46,7,5,'#d5d9e8');px(47,46,7,5,'#d5d9e8');outline(c,64,56)};
+spare('e_lantern_off',64,56,lamp(0));spare('e_lantern_on',64,56,lamp(1));
+const fish=on=>(px,em,c)=>{const a=on?'#ffab86':'#c5c3d4',l=on?'#ffe9b0':'#e2e0ea',s=on?'#e0705a':'#9793ab';for(let x=0;x<36;x++){const h=Math.sin((x+3)/41*Math.PI)*14|0;px(10+x,24-h,1,h*2,a);px(10+x,24-h+2,1,h*.6|0,l);if(x%8===7)px(10+x,24-h+3,1,h*2-5|0,s)}px(44,14,8,20,s);px(48,10,6,8,s);px(48,30,6,8,s);px(16,20,4,4,INK);px(26,6,10,5,s);
+  px(16,43,32,8,'#b98768');px(16,43,32,2,'#d9a883');px(30,37,4,7,'#8a5f56');px(10,46,7,5,'#d5d9e8');px(47,46,7,5,'#d5d9e8');outline(c,64,56)};
+spare('e_fishlamp_off',64,56,fish(0));spare('e_fishlamp_on',64,56,fish(1));
+spare('w_board',56,60,(px,em,c)=>{px(8,14,5,45,w1);px(43,14,5,45,w1);px(4,12,48,30,w1);px(4,12,48,2,w2);px(4,39,48,3,w3);px(0,5,56,7,'#7f86ab');px(0,5,56,2,'#a9b0cf');px(5,2,46,4,'#7f86ab');for(const[x,y,k]of[[8,17,'#fdf0e4'],[23,19,'#ffe2a6'],[37,16,'#f9d5c3']]){px(x,y,12,16,k);px(x+5,y+1,2,2,RED);px(x+2,y+6,8,1,S3);px(x+2,y+9,8,1,S3);px(x+2,y+12,5,1,S3)}outline(c,56,60)});

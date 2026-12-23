@@ -1,6 +1,6 @@
 {
   "title": "Neko noodle quest",
-  "tagline": "A cooking adventure in a snowy village",
+  "tagline": "A learning adventure in a village of cats",
   "nicknames": [
     "Mochi",
     "Pixel",
@@ -18,11 +18,15 @@
     ],
     [
       150,
-      "Little chef"
+      "Inventor"
     ],
     [
-      400,
-      "Master chef"
+      500,
+      "Village hero"
+    ],
+    [
+      1000,
+      "Master of the valley"
     ]
   ],
   "points": {
@@ -35,10 +39,40 @@
     "quest": 20,
     "chest": 10
   },
-  "soon": [
+  "modules": [
     {
-      "title": "The golden rice ball",
-      "text": "Farmer Tago needs help with his harvest."
+      "id": "cooking",
+      "title": "Cooking",
+      "text": "Make cup noodles for a cold traveller",
+      "icon": "mod_noodles",
+      "quests": [
+        "cup-noodles"
+      ],
+      "soon": "More recipes are on the way."
+    },
+    {
+      "id": "electricity",
+      "title": "Electricity",
+      "text": "Wake the lanterns after a storm",
+      "icon": "mod_electricity",
+      "quests": [
+        "wake-lantern",
+        "let-through",
+        "shrine-door",
+        "festival-lights"
+      ]
+    },
+    {
+      "id": "physics",
+      "title": "Forces and motion",
+      "text": "Move the great bell up the hill",
+      "icon": "mod_physics",
+      "quests": [
+        "slide-sled",
+        "seesaw-bridge",
+        "up-the-hill",
+        "ring-the-bell"
+      ]
     }
   ]
 }

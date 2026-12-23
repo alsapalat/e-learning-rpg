@@ -1,0 +1,234 @@
+{
+ "id": "up-the-hill",
+ "title": "Up the hill",
+ "requires": [
+  "seesaw-bridge"
+ ],
+ "companion": "pip",
+ "home": {
+  "season": "autumn",
+  "time": "dusk"
+ },
+ "after": {
+  "season": "autumn",
+  "time": "dusk",
+  "fade": "Up, up, up…",
+  "text": "The great bell has reached the tower."
+ },
+ "summary": "A gentle slope needs less push, but the path is longer. A steep slope is short, but needs a bigger push.",
+ "items": {},
+ "cast": {
+  "kid": {
+   "name": "Koto",
+   "x": 15.4,
+   "z": 15.7,
+   "dir": "s",
+   "stand": [
+    15.5,
+    16.6
+   ],
+   "wander": [
+    14.6,
+    17.2
+   ],
+   "idle": "What are you learning today?"
+  },
+  "shop": {
+   "name": "Mugi",
+   "x": 11.3,
+   "z": 18.8,
+   "dir": "s",
+   "stand": [
+    11.4,
+    20.4
+   ],
+   "idle": "Come by for a snack, {name}!"
+  },
+  "farmer": {
+   "name": "Tago",
+   "x": 32.1,
+   "z": 16.2,
+   "dir": "s",
+   "stand": [
+    32,
+    17.2
+   ],
+   "idle": "I am building ramps for my wheelbarrow now!"
+  },
+  "miko": {
+   "name": "Shio",
+   "x": 18.6,
+   "z": 13.6,
+   "dir": "s",
+   "stand": [
+    18.6,
+    14.5
+   ],
+   "idle": "The village is lucky to have you!"
+  },
+  "pip": {
+   "name": "Pip"
+  }
+ },
+ "recipes": {},
+ "props": [
+  {
+   "sprite": "p_bellcart",
+   "x": 29.6,
+   "z": 16.3
+  },
+  {
+   "sprite": "p_belltower",
+   "x": 34.3,
+   "z": 15.8
+  }
+ ],
+ "stamps": {
+  "ramp": [
+   "Ramp builder",
+   "Less push, longer path",
+   "st_ramp"
+  ],
+  "fit": [
+   "Just right",
+   "Found the best slope"
+  ]
+ },
+ "stars": {
+  "first": "Quick builder",
+  "fit": "Exact fit",
+  "solo": "No hints needed"
+ },
+ "steps": [
+  {
+   "id": "intro",
+   "type": "talk",
+   "who": "farmer",
+   "goal": "Find Tago on the east road",
+   "help": "Cross the red bridge and follow the road to the right.",
+   "lines": [
+    [
+     "farmer",
+     "Almost there! The *bell tower* is up on that ledge."
+    ],
+    [
+     "farmer",
+     "But nobody can *lift* a bell that heavy."
+    ],
+    [
+     "pip",
+     "We don't have to lift it. We can *roll it up a slope*!"
+    ]
+   ]
+  },
+  {
+   "id": "ramp",
+   "type": "lab",
+   "game": "forces",
+   "at": "eastroad",
+   "goal": "Build a ramp",
+   "help": "The bell cart is on the east road.",
+   "stamp": "ramp",
+   "star": "first",
+   "levels": [
+    {
+     "kind": "ramp",
+     "title": "Too steep?",
+     "from": 2,
+     "max": 6,
+     "answer": 6,
+     "guess": {
+      "q": "Which slope is *easier* to push up?",
+      "a": [
+       "A steep one",
+       "A gentle one"
+      ],
+      "ok": 1
+     },
+     "say": "*Drag the yellow dot* to change the slope. Keep the push *under the line*.",
+     "after": "Gentle is *easier*! But look at the *path length*. It got *longer*.",
+     "why": {
+      "q": "What do you *pay* for a smaller push?",
+      "a": [
+       "A longer path",
+       "A heavier bell",
+       "Nothing, it's free"
+      ],
+      "ok": 0,
+      "no": [
+       "",
+       "The bell weighs the *same* all the way.",
+       "Look at the *second bar*. Something grew!"
+      ],
+      "yes": "Yes! *Less push*, but for a *longer* way. Nature always makes you pay."
+     }
+    }
+   ]
+  },
+  {
+   "id": "fit",
+   "type": "lab",
+   "game": "forces",
+   "at": "eastroad",
+   "goal": "Use only the planks we have",
+   "help": "Tago counted his planks. Go back to the ramp.",
+   "star": "fit",
+   "levels": [
+    {
+     "kind": "ramp",
+     "title": "Not too long",
+     "from": 7.5,
+     "max": 7,
+     "planks": 7,
+     "answer": 5,
+     "say": "We only have *7 planks* now. Keep *both bars* under their lines.",
+     "after": "Not too steep, *not too long*. Just right!"
+    }
+   ]
+  },
+  {
+   "id": "last",
+   "type": "lab",
+   "game": "forces",
+   "at": "eastroad",
+   "goal": "Reach the last ledge",
+   "help": "One more ramp on the east road.",
+   "stamp": "fit",
+   "star": "solo",
+   "levels": [
+    {
+     "kind": "ramp",
+     "title": "The last ledge",
+     "from": 3,
+     "max": 5.5,
+     "planks": 7.6,
+     "answer": 6.25,
+     "nohints": 1,
+     "say": "A *tired* neko, *few planks* and *no hints*. Find the perfect slope!",
+     "after": "What an engineer! There was only *one tiny range* that worked."
+    }
+   ]
+  },
+  {
+   "id": "thanks",
+   "type": "talk",
+   "who": "farmer",
+   "goal": "Tell Tago the bell is up",
+   "help": "He is by the bell tower.",
+   "lines": [
+    [
+     "farmer",
+     "We moved a giant with a *few planks*!"
+    ],
+    [
+     "pip",
+     "A slope that helps you lift is a *simple machine*. So is a *seesaw*!"
+    ],
+    [
+     "farmer",
+     "That is why mountain roads *zigzag*. Now, who will *ring* it?"
+    ]
+   ]
+  }
+ ]
+}

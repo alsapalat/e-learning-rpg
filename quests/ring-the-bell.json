@@ -1,0 +1,302 @@
+{
+ "id": "ring-the-bell",
+ "title": "Ring the bell",
+ "requires": [
+  "up-the-hill"
+ ],
+ "companion": "pip",
+ "home": {
+  "season": "spring",
+  "time": "noon"
+ },
+ "after": {
+  "season": "spring",
+  "time": "noon",
+  "fade": "GONG!",
+  "text": "The great bell rings over the whole valley."
+ },
+ "summary": "A push can be passed from one thing to the next. Ramps, levers and falling blocks can work together as one machine.",
+ "tryhome": {
+  "title": "Domino chain",
+  "steps": [
+   "Stand up a row of dominoes or small boxes, close together.",
+   "Push the first one gently.",
+   "Can you add a ramp and a rolling ball?"
+  ],
+  "safe": "Build on the floor, and keep small parts away from little children."
+ },
+ "items": {
+  "block": "Wooden blocks",
+  "barrel": "Barrel"
+ },
+ "cast": {
+  "kid": {
+   "name": "Koto",
+   "x": 15.4,
+   "z": 15.7,
+   "dir": "s",
+   "stand": [
+    15.5,
+    16.6
+   ],
+   "wander": [
+    14.6,
+    17.2
+   ],
+   "idle": "What are you learning today?"
+  },
+  "shop": {
+   "name": "Mugi",
+   "x": 11.3,
+   "z": 18.8,
+   "dir": "s",
+   "stand": [
+    11.4,
+    20.4
+   ],
+   "idle": "Come by for a snack, {name}!"
+  },
+  "farmer": {
+   "name": "Tago",
+   "x": 29.2,
+   "z": 21.5,
+   "dir": "e",
+   "stand": [
+    29.2,
+    22.1
+   ],
+   "idle": "Hard work is easier with a clever idea."
+  },
+  "miko": {
+   "name": "Shio",
+   "x": 18.6,
+   "z": 13.6,
+   "dir": "s",
+   "stand": [
+    18.6,
+    14.5
+   ],
+   "idle": "The village is lucky to have you!"
+  },
+  "pip": {
+   "name": "Pip"
+  },
+  "guest": {
+   "name": "Grandpa Kuma",
+   "dir": "s",
+   "idle": "The old ways and the clever ways, together!",
+   "x": 32,
+   "z": 16.2,
+   "stand": [
+    32,
+    17.2
+   ]
+  }
+ },
+ "recipes": {},
+ "props": [
+  {
+   "sprite": "p_belltower",
+   "x": 34.3,
+   "z": 15.8
+  },
+  {
+   "sprite": "p_bell",
+   "x": 34.3,
+   "z": 15.86,
+   "y": 0.62
+  }
+ ],
+ "stamps": {
+  "chain": [
+   "Chain reaction",
+   "Passed one push along",
+   "st_chain"
+  ],
+  "finale": [
+   "Bell ringer",
+   "Built a whole machine"
+  ]
+ },
+ "stars": {
+  "first": "Smooth start",
+  "think": "Clear thinking",
+  "final": "No hints needed"
+ },
+ "steps": [
+  {
+   "id": "intro",
+   "type": "talk",
+   "who": "guest",
+   "goal": "Find Grandpa Kuma at the tower",
+   "help": "Cross the bridge and follow the east road to the end.",
+   "lines": [
+    [
+     "guest",
+     "The bell is home at last! But I am too *old* to swing the log."
+    ],
+    [
+     "pip",
+     "Let's build a *machine* that rings it with *one tiny push*!"
+    ],
+    [
+     "guest",
+     "Marvellous! The parts are in the *woods*."
+    ]
+   ]
+  },
+  {
+   "id": "woods",
+   "type": "explore",
+   "goal": "Go up to the woods gate",
+   "help": "Go back over the bridge, up the stone steps, to the shrine.",
+   "inside": "Find the machine parts",
+   "insideHelp": "Walk into things to pick them up. Then go back to the red gate.",
+   "title": "The Whispering Woods",
+   "time": "noon",
+   "seasons": [
+    "spring"
+   ],
+   "lines": [
+    [
+     "pip",
+     "We need *4 blocks* and *1 barrel*. Go, go, go!"
+    ]
+   ],
+   "notYet": [
+    "pip",
+    "Not yet! The machine needs more parts."
+   ],
+   "gather": {
+    "block": 4,
+    "barrel": 1
+   }
+  },
+  {
+   "id": "small",
+   "type": "lab",
+   "game": "forces",
+   "at": "tower",
+   "goal": "Build a small machine",
+   "help": "The bell tower is at the end of the east road.",
+   "use": {
+    "block": 4,
+    "barrel": 1
+   },
+   "stamp": "chain",
+   "star": "first",
+   "levels": [
+    {
+     "kind": "chain",
+     "title": "Pass it on",
+     "path": [
+      "flat",
+      "down"
+     ],
+     "top": 42,
+     "choices": [
+      "ramp",
+      "blocks"
+     ],
+     "say": "Look at the *shape of the ground*. Which part fits each gap?",
+     "after": "One tiny push went *block to block*, then *rolled down*, then *GONG*!"
+    }
+   ]
+  },
+  {
+   "id": "up",
+   "type": "lab",
+   "game": "forces",
+   "at": "tower",
+   "goal": "Make a machine that goes up",
+   "help": "Stay at the bell tower.",
+   "star": "think",
+   "levels": [
+    {
+     "kind": "chain",
+     "title": "Up we go",
+     "path": [
+      "down",
+      "flat",
+      "up"
+     ],
+     "top": 46,
+     "choices": [
+      "ramp",
+      "blocks",
+      "seesaw"
+     ],
+     "say": "This one goes *up* at the end. Which part can lift?",
+     "after": "The *seesaw* turned a push *down* into a push *up*.",
+     "why": {
+      "q": "Where did the energy to ring the bell come from?",
+      "a": [
+       "It was passed along from the first push and the falling parts",
+       "The bell made it",
+       "The blocks were magic"
+      ],
+      "ok": 0,
+      "no": [
+       "",
+       "The bell was waiting *still*. Something had to *reach* it.",
+       "I wish! Watch what each block does to the *next* one."
+      ],
+      "yes": "Yes! Each part *hands its movement* to the next. High things falling help too."
+     }
+    }
+   ]
+  },
+  {
+   "id": "big",
+   "type": "lab",
+   "game": "forces",
+   "at": "tower",
+   "goal": "Build the grand machine",
+   "help": "One more at the bell tower. The biggest yet!",
+   "stamp": "finale",
+   "star": "final",
+   "levels": [
+    {
+     "kind": "chain",
+     "title": "The grand machine",
+     "path": [
+      "flat",
+      "down",
+      "up",
+      "down"
+     ],
+     "top": 40,
+     "choices": [
+      "ramp",
+      "blocks",
+      "seesaw"
+     ],
+     "nohints": 1,
+     "say": "*Four* parts, *no hints*. Ring the bell for the whole valley!",
+     "after": "What a machine! Everyone heard that."
+    }
+   ]
+  },
+  {
+   "id": "thanks",
+   "type": "talk",
+   "who": "guest",
+   "goal": "Talk to Grandpa Kuma",
+   "help": "He is by the bell tower.",
+   "lines": [
+    [
+     "guest",
+     "Did you hear that? The whole *valley* did!"
+    ],
+    [
+     "guest",
+     "You used *friction*, *levers*, *slopes* and *pushes*. That is *physics*, {name}."
+    ],
+    [
+     "pip",
+     "Physics is just *how things move*. And you are *good* at it!"
+    ]
+   ]
+  }
+ ]
+}

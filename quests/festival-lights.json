@@ -1,0 +1,409 @@
+{
+ "id": "festival-lights",
+ "title": "Festival of lights",
+ "requires": [
+  "shrine-door"
+ ],
+ "companion": "pip",
+ "home": {
+  "season": "summer",
+  "time": "night",
+  "lit": [
+   4
+  ]
+ },
+ "after": {
+  "season": "summer",
+  "time": "night",
+  "fade": "The festival begins…",
+  "text": "Every lantern has its own path, so one broken lantern cannot stop the festival."
+ },
+ "summary": "On one shared path, one broken lamp stops them all, and they glow dimly. This is called series. With their own paths, each lamp stays bright. This is called parallel.",
+ "items": {},
+ "cast": {
+  "kid": {
+   "name": "Koto",
+   "x": 15.4,
+   "z": 15.7,
+   "dir": "s",
+   "stand": [
+    15.5,
+    16.6
+   ],
+   "wander": [
+    14.6,
+    17.2
+   ],
+   "idle": "What are you learning today?"
+  },
+  "shop": {
+   "name": "Mugi",
+   "x": 11.3,
+   "z": 18.8,
+   "dir": "s",
+   "stand": [
+    11.4,
+    20.4
+   ],
+   "idle": "Come by for a snack, {name}!"
+  },
+  "farmer": {
+   "name": "Tago",
+   "x": 29.2,
+   "z": 21.5,
+   "dir": "e",
+   "stand": [
+    29.2,
+    22.1
+   ],
+   "idle": "Hard work is easier with a clever idea."
+  },
+  "miko": {
+   "name": "Shio",
+   "x": 19.9,
+   "z": 14.4,
+   "dir": "s",
+   "stand": [
+    20,
+    15.4
+   ],
+   "idle": "This is the best festival ever!"
+  },
+  "pip": {
+   "name": "Pip"
+  },
+  "guest": {
+   "name": "Grandpa Kuma",
+   "x": 12.9,
+   "z": 16.9,
+   "dir": "s",
+   "stand": [
+    13.2,
+    17.7
+   ],
+   "idle": "I came all the way back to see this!"
+  }
+ },
+ "recipes": {},
+ "stamps": {
+  "paths": [
+   "Own paths",
+   "Each lamp gets a loop",
+   "st_paths"
+  ],
+  "festival": [
+   "Festival maker",
+   "Lit the whole village"
+  ]
+ },
+ "stars": {
+  "build": "Clean wiring",
+  "final": "No hints needed",
+  "think": "Clear thinking"
+ },
+ "steps": [
+  {
+   "id": "intro",
+   "type": "talk",
+   "who": "miko",
+   "goal": "Find Shio by the lanterns",
+   "help": "Shio is by the hanging lantern near the bridge.",
+   "lines": [
+    [
+     "miko",
+     "It's *festival night*, {name}! But every time one lantern breaks…"
+    ],
+    [
+     "miko",
+     "…the *whole row* goes dark!"
+    ],
+    [
+     "pip",
+     "Pip! I think they are all *sharing one path*."
+    ]
+   ]
+  },
+  {
+   "id": "row",
+   "type": "lab",
+   "game": "circuit",
+   "at": "lantern",
+   "goal": "Find out why the row goes dark",
+   "help": "Go to the hanging lantern near Shio.",
+   "light": [
+    1
+   ],
+   "stamp": "paths",
+   "star": "build",
+   "levels": [
+    {
+     "kind": "snap",
+     "title": "All in a row",
+     "lamps": [
+      {
+       "id": "a",
+       "x": 30,
+       "y": 26,
+       "w": 30
+      },
+      {
+       "id": "b",
+       "x": 70,
+       "y": 26,
+       "w": 30
+      }
+     ],
+     "snap": "b",
+     "wires": [
+      [
+       "b-",
+       "a1"
+      ],
+      [
+       "a2",
+       "b1"
+      ],
+      [
+       "b2",
+       "b+"
+      ]
+     ],
+     "guess": {
+      "q": "Two lanterns in *one row*. If one breaks, what happens to the other?",
+      "a": [
+       "It stays on",
+       "It goes out"
+      ],
+      "ok": 1
+     },
+     "say": "*Tap* the lantern with the ring to break it.",
+     "after": "Both went dark! A broken lantern is a *gap*, and they share *one loop*. Did you see they were *dim*, too?"
+    },
+    {
+     "kind": "build",
+     "title": "A path each",
+     "lamps": [
+      {
+       "id": "a",
+       "x": 30,
+       "y": 26,
+       "w": 30
+      },
+      {
+       "id": "b",
+       "x": 70,
+       "y": 26,
+       "w": 30
+      }
+     ],
+     "give": 4,
+     "goal": {
+      "on": [
+       "a",
+       "b"
+      ],
+      "bright": 1
+     },
+     "answer": [
+      [
+       "b-",
+       "a1"
+      ],
+      [
+       "b+",
+       "a2"
+      ],
+      [
+       "b-",
+       "b1"
+      ],
+      [
+       "b+",
+       "b2"
+      ]
+     ],
+     "say": "Give *each* lantern its *own path* to both ends of the battery.",
+     "after": "So bright! Each lantern has its *own loop*."
+    }
+   ]
+  },
+  {
+   "id": "safe",
+   "type": "lab",
+   "game": "circuit",
+   "at": "stall",
+   "goal": "Test it at Mugi's stall",
+   "help": "Mugi's stall is on the left side of the village.",
+   "light": [
+    0,
+    2
+   ],
+   "star": "think",
+   "levels": [
+    {
+     "kind": "snap",
+     "title": "Break one again",
+     "lamps": [
+      {
+       "id": "a",
+       "x": 30,
+       "y": 26,
+       "w": 30
+      },
+      {
+       "id": "b",
+       "x": 70,
+       "y": 26,
+       "w": 30
+      }
+     ],
+     "snap": "b",
+     "wires": [
+      [
+       "b-",
+       "a1"
+      ],
+      [
+       "b+",
+       "a2",
+       0.05
+      ],
+      [
+       "b-",
+       "b1",
+       0.05
+      ],
+      [
+       "b+",
+       "b2"
+      ]
+     ],
+     "guess": {
+      "q": "Now each has its *own path*. If one breaks, what happens to the other?",
+      "a": [
+       "It stays on",
+       "It goes out"
+      ],
+      "ok": 0
+     },
+     "say": "*Tap* the lantern with the ring.",
+     "after": "The other one *stays on*! Its loop has no gap.",
+     "why": {
+      "q": "How should we hang the festival lanterns?",
+      "a": [
+       "Each with its own path",
+       "All in one row",
+       "It doesn't matter"
+      ],
+      "ok": 0,
+      "no": [
+       "",
+       "In one row, *one break* makes them all dark.",
+       "Think about what happened when one *broke*."
+      ],
+      "yes": "Yes! That is how the lights in a *house* work, too."
+     }
+    }
+   ]
+  },
+  {
+   "id": "three",
+   "type": "lab",
+   "game": "circuit",
+   "at": "farlamp",
+   "goal": "Light the last three lanterns",
+   "help": "Cross the red bridge to the lamp on the other side.",
+   "light": [
+    3,
+    5
+   ],
+   "stamp": "festival",
+   "star": "final",
+   "levels": [
+    {
+     "kind": "build",
+     "title": "The big finale",
+     "lamps": [
+      {
+       "id": "a",
+       "x": 20,
+       "y": 22,
+       "w": 24
+      },
+      {
+       "id": "b",
+       "x": 50,
+       "y": 22,
+       "w": 24
+      },
+      {
+       "id": "c",
+       "x": 80,
+       "y": 22,
+       "w": 24
+      }
+     ],
+     "give": 6,
+     "nohints": 1,
+     "goal": {
+      "on": [
+       "a",
+       "b",
+       "c"
+      ],
+      "bright": 1
+     },
+     "answer": [
+      [
+       "b-",
+       "a1"
+      ],
+      [
+       "b+",
+       "a2"
+      ],
+      [
+       "b-",
+       "b1"
+      ],
+      [
+       "b+",
+       "b2"
+      ],
+      [
+       "b-",
+       "c1"
+      ],
+      [
+       "b+",
+       "c2"
+      ]
+     ],
+     "say": "*Three* lanterns, *six* wires, *no hints*. Make them all bright!",
+     "after": "Magnificent! You wired a *whole festival*."
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "type": "talk",
+   "who": "miko",
+   "goal": "Tell Shio it is ready",
+   "help": "Shio is back across the bridge.",
+   "lines": [
+    [
+     "miko",
+     "Look at them all! What do you call it?"
+    ],
+    [
+     "pip",
+     "One shared path is called *series*. Own paths are called *parallel*."
+    ],
+    [
+     "miko",
+     "Then this is a *parallel* party! Let the festival *begin*!"
+    ]
+   ]
+  }
+ ]
+}

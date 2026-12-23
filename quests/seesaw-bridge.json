@@ -1,0 +1,400 @@
+{
+ "id": "seesaw-bridge",
+ "title": "The seesaw bridge",
+ "requires": [
+  "slide-sled"
+ ],
+ "companion": "pip",
+ "home": {
+  "season": "autumn",
+  "time": "noon"
+ },
+ "after": {
+  "season": "autumn",
+  "time": "noon",
+  "fade": "The bell rolls over the bridge…",
+  "text": "The great bell is safely across the river."
+ },
+ "summary": "Balance depends on weight and on distance. A light thing far from the middle can balance a heavy thing close to it.",
+ "tryhome": {
+  "title": "Ruler seesaw",
+  "steps": [
+   "Rest the middle of a ruler on a pencil.",
+   "Put two coins on one side, close to the middle.",
+   "Can one coin balance them? Slide it slowly outwards and see."
+  ],
+  "safe": "Keep coins away from babies and small children."
+ },
+ "items": {
+  "sack": "Rice sack"
+ },
+ "cast": {
+  "kid": {
+   "name": "Koto",
+   "x": 15.4,
+   "z": 15.7,
+   "dir": "s",
+   "stand": [
+    15.5,
+    16.6
+   ],
+   "wander": [
+    14.6,
+    17.2
+   ],
+   "idle": "What are you learning today?"
+  },
+  "shop": {
+   "name": "Mugi",
+   "x": 11.3,
+   "z": 18.8,
+   "dir": "s",
+   "stand": [
+    11.4,
+    20.4
+   ],
+   "idle": "Come by for a snack, {name}!"
+  },
+  "farmer": {
+   "name": "Tago",
+   "x": 19.2,
+   "z": 14.9,
+   "dir": "s",
+   "stand": [
+    19.4,
+    15.6
+   ],
+   "idle": "Balance is everything, even in rice farming!"
+  },
+  "miko": {
+   "name": "Shio",
+   "x": 18.6,
+   "z": 13.6,
+   "dir": "s",
+   "stand": [
+    18.6,
+    14.5
+   ],
+   "idle": "The village is lucky to have you!"
+  },
+  "pip": {
+   "name": "Pip"
+  }
+ },
+ "recipes": {},
+ "props": [
+  {
+   "sprite": "p_bellcart",
+   "x": 20.4,
+   "z": 18.3
+  }
+ ],
+ "stamps": {
+  "balance": [
+   "Balancer",
+   "Weight and distance",
+   "st_balance"
+  ],
+  "swap": [
+   "Clever swap",
+   "Light beats heavy"
+  ]
+ },
+ "stars": {
+  "build": "Steady hands",
+  "final": "No hints needed",
+  "think": "Clear thinking"
+ },
+ "steps": [
+  {
+   "id": "intro",
+   "type": "talk",
+   "who": "farmer",
+   "goal": "Find Tago near the bridge",
+   "help": "He is in the straw hat, near the water basin.",
+   "lines": [
+    [
+     "farmer",
+     "{name}! The bridge *wobbles* when the bell rolls on."
+    ],
+    [
+     "farmer",
+     "We need to *balance* it, like a *seesaw*."
+    ],
+    [
+     "pip",
+     "Let's practise first! We need some *rice sacks*."
+    ],
+    [
+     "farmer",
+     "I hid *three* in the woods, away from the mice."
+    ]
+   ]
+  },
+  {
+   "id": "woods",
+   "type": "explore",
+   "goal": "Go up to the woods gate",
+   "help": "Walk up the stone steps, past the red gate, to the shrine.",
+   "inside": "Find 3 rice sacks",
+   "insideHelp": "Walk into the sacks to pick them up. Then go back to the red gate.",
+   "title": "The Whispering Woods",
+   "time": "noon",
+   "seasons": [
+    "autumn"
+   ],
+   "lines": [
+    [
+     "pip",
+     "Three sacks! Let's sniff them out."
+    ]
+   ],
+   "notYet": [
+    "pip",
+    "Not yet! We need *three* sacks."
+   ],
+   "gather": {
+    "sack": 3
+   }
+  },
+  {
+   "id": "tilt",
+   "type": "lab",
+   "game": "forces",
+   "at": "bridge",
+   "goal": "Try Tago's seesaw",
+   "help": "The seesaw is at the near end of the bridge.",
+   "use": {
+    "sack": 3
+   },
+   "stamp": "balance",
+   "star": "build",
+   "levels": [
+    {
+     "kind": "tilt",
+     "title": "Heavy and light",
+     "fixed": [
+      {
+       "name": "Big sack",
+       "w": 4,
+       "art": "p_sack_big",
+       "at": -3,
+       "size": 17
+      },
+      {
+       "name": "Small sack",
+       "w": 2,
+       "art": "p_sack_small",
+       "size": 17,
+       "lift": 0.46,
+       "at": 3
+      }
+     ],
+     "guess": {
+      "q": "The numbers show *how heavy*. Which side goes *down*?",
+      "a": [
+       "Left",
+       "Stays level",
+       "Right"
+      ],
+      "ok": 0
+     },
+     "say": "Let go!",
+     "after": "Same distance from the middle, so the *heavier* side goes down."
+    },
+    {
+     "kind": "tilt",
+     "title": "Near and far",
+     "fixed": [
+      {
+       "name": "Small sack",
+       "w": 2,
+       "art": "p_sack_small",
+       "size": 17,
+       "lift": 0.46,
+       "at": -2
+      },
+      {
+       "name": "Small sack",
+       "w": 2,
+       "art": "p_sack_small",
+       "size": 17,
+       "lift": 0.46,
+       "at": 4
+      }
+     ],
+     "guess": {
+      "q": "Now they weigh the *same*. Which side goes *down*?",
+      "a": [
+       "Left",
+       "Stays level",
+       "Right"
+      ],
+      "ok": 2
+     },
+     "say": "Let go!",
+     "after": "Surprise! The one *further out* wins, even with the same weight."
+    },
+    {
+     "kind": "balance",
+     "title": "Make it level",
+     "side": 1,
+     "fixed": [
+      {
+       "name": "Big sack",
+       "w": 4,
+       "art": "p_sack_big",
+       "at": -2,
+       "size": 17
+      }
+     ],
+     "tray": [
+      {
+       "name": "Small sack",
+       "w": 2,
+       "art": "p_sack_small",
+       "size": 17,
+       "lift": 0.46
+      }
+     ],
+     "answer": [
+      4
+     ],
+     "nudge": "Try the small sack *closer* or *further* from the middle.",
+     "say": "*Drag* the small sack onto the plank to make it *level*.",
+     "after": "The small sack is *half* the weight, so it sits *twice* as far out."
+    }
+   ]
+  },
+  {
+   "id": "friends",
+   "type": "lab",
+   "game": "forces",
+   "at": "bridge",
+   "goal": "Balance with friends",
+   "help": "Koto and the cat want to help. Go back to the seesaw.",
+   "stamp": "swap",
+   "star": "think",
+   "levels": [
+    {
+     "kind": "balance",
+     "title": "Friends on board",
+     "side": 1,
+     "fixed": [
+      {
+       "name": "Big sack",
+       "w": 4,
+       "art": "p_sack_big",
+       "at": -2,
+       "size": 17
+      }
+     ],
+     "tray": [
+      {
+       "name": "Koto",
+       "w": 2,
+       "art": "kid_s0",
+       "size": 13,
+       "lift": 0.6
+      },
+      {
+       "name": "Cat",
+       "w": 1,
+       "art": "cat0",
+       "size": 11
+      }
+     ],
+     "answer": [
+      3,
+      2
+     ],
+     "say": "Balance the big sack with *Koto* and the *cat*.",
+     "after": "Level! Did you notice? *Weight times number* adds up the same on both sides.",
+     "why": {
+      "q": "How can a *light* cat help lift a *heavy* sack?",
+      "a": [
+       "By sitting further out",
+       "By jumping",
+       "By being fluffy"
+      ],
+      "ok": 0,
+      "no": [
+       "",
+       "Jumping only works for a moment! What did *you* change?",
+       "Very fluffy, but no! Look at the *numbers*."
+      ],
+      "yes": "Yes! *Further out* gives a small weight more turning power."
+     }
+    }
+   ]
+  },
+  {
+   "id": "final",
+   "type": "lab",
+   "game": "forces",
+   "at": "bridge",
+   "goal": "Balance the bridge",
+   "help": "The bell is ready to cross. Go to the bridge.",
+   "star": "final",
+   "levels": [
+    {
+     "kind": "balance",
+     "title": "Hold the bridge",
+     "side": 1,
+     "fixed": [
+      {
+       "name": "Big sack",
+       "w": 4,
+       "art": "p_sack_big",
+       "at": -3,
+       "size": 17
+      }
+     ],
+     "tray": [
+      {
+       "name": "Koto",
+       "w": 2,
+       "art": "kid_s0",
+       "size": 13,
+       "lift": 0.6
+      },
+      {
+       "name": "Cat",
+       "w": 1,
+       "art": "cat0",
+       "size": 11
+      }
+     ],
+     "answer": [
+      5,
+      2
+     ],
+     "nohints": 1,
+     "say": "The big sack moved *out*. Balance it again with *no hints*!",
+     "after": "Rock steady! The bell can cross."
+    }
+   ]
+  },
+  {
+   "id": "thanks",
+   "type": "talk",
+   "who": "farmer",
+   "goal": "Tell Tago the bridge is steady",
+   "help": "He is near the water basin.",
+   "lines": [
+    [
+     "farmer",
+     "Not even a wobble! What do you call this trick?"
+    ],
+    [
+     "pip",
+     "A seesaw is a kind of *lever*. The middle is the *pivot*!"
+    ],
+    [
+     "farmer",
+     "So a long lever makes me *stronger*. I like that!"
+    ]
+   ]
+  }
+ ]
+}

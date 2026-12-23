@@ -1,0 +1,431 @@
+{
+ "id": "shrine-door",
+ "title": "The shrine door",
+ "requires": [
+  "let-through"
+ ],
+ "companion": "pip",
+ "home": {
+  "season": "summer",
+  "time": "dusk"
+ },
+ "after": {
+  "season": "summer",
+  "time": "dusk",
+  "fade": "The old door swings open…",
+  "text": "The shrine door opens for everyone again."
+ },
+ "summary": "A switch is a gap you can open and close. Two switches in a row both need closing. Side by side, either one works.",
+ "items": {},
+ "cast": {
+  "kid": {
+   "name": "Koto",
+   "x": 15.4,
+   "z": 15.7,
+   "dir": "s",
+   "stand": [
+    15.5,
+    16.6
+   ],
+   "wander": [
+    14.6,
+    17.2
+   ],
+   "idle": "What are you learning today?"
+  },
+  "shop": {
+   "name": "Mugi",
+   "x": 11.3,
+   "z": 18.8,
+   "dir": "s",
+   "stand": [
+    11.4,
+    20.4
+   ],
+   "idle": "Come by for a snack, {name}!"
+  },
+  "farmer": {
+   "name": "Tago",
+   "x": 29.2,
+   "z": 21.5,
+   "dir": "e",
+   "stand": [
+    29.2,
+    22.1
+   ],
+   "idle": "Hard work is easier with a clever idea."
+  },
+  "miko": {
+   "name": "Shio",
+   "x": 17.6,
+   "z": 6.3,
+   "dir": "w",
+   "stand": [
+    16.8,
+    6.5
+   ],
+   "idle": "Click, clack! I love these switches."
+  },
+  "pip": {
+   "name": "Pip"
+  }
+ },
+ "recipes": {},
+ "stamps": {
+  "switch": [
+   "Switch master",
+   "A gap you can control",
+   "st_switch"
+  ],
+  "logic": [
+   "Path planner",
+   "One path or two"
+  ]
+ },
+ "stars": {
+  "first": "Quick clicks",
+  "few": "Just enough",
+  "think": "Clear thinking"
+ },
+ "steps": [
+  {
+   "id": "intro",
+   "type": "talk",
+   "who": "miko",
+   "goal": "Meet Shio at the shrine",
+   "help": "Walk up the stone steps to the shrine at the top.",
+   "lines": [
+    [
+     "miko",
+     "{name}, look! The shrine's *magic door* is stuck."
+    ],
+    [
+     "miko",
+     "It opens when its lamp is *lit*. There are funny *levers* everywhere."
+    ],
+    [
+     "pip",
+     "Those are *switches*! Let's click them."
+    ]
+   ]
+  },
+  {
+   "id": "one",
+   "type": "lab",
+   "game": "circuit",
+   "at": "shrine",
+   "goal": "Try the first switch",
+   "help": "The puzzle is at the shrine door.",
+   "stamp": "switch",
+   "star": "first",
+   "levels": [
+    {
+     "kind": "switch",
+     "title": "Click, clack",
+     "lamps": [
+      {
+       "id": "l",
+       "x": 50,
+       "y": 24,
+       "w": 36
+      }
+     ],
+     "switches": [
+      {
+       "id": "a",
+       "x": 20,
+       "y": 60,
+       "w": 28
+      }
+     ],
+     "wires": [
+      [
+       "b-",
+       "a1"
+      ],
+      [
+       "a2",
+       "l1"
+      ],
+      [
+       "b+",
+       "l2"
+      ]
+     ],
+     "answer": [
+      "a"
+     ],
+     "say": "*Tap the switch*. Watch the sparks!",
+     "win": "Click! The gap is *closed*.",
+     "after": "When the switch is *up*, there is a *gap*. When it is *down*, the loop is closed.",
+     "why": {
+      "q": "What does an *open* switch do?",
+      "a": [
+       "It makes a gap on purpose",
+       "It uses up the sparks",
+       "It empties the battery"
+      ],
+      "ok": 0,
+      "no": [
+       "",
+       "Remember when we counted? Sparks are *never* used up.",
+       "The battery is fine. The sparks are just *waiting*."
+      ],
+      "yes": "Yes! A switch is a *gap you control*."
+     }
+    },
+    {
+     "kind": "switch",
+     "title": "One after the other",
+     "lamps": [
+      {
+       "id": "l",
+       "x": 50,
+       "y": 24,
+       "w": 36
+      }
+     ],
+     "switches": [
+      {
+       "id": "a",
+       "x": 20,
+       "y": 60,
+       "w": 26
+      },
+      {
+       "id": "b",
+       "x": 80,
+       "y": 60,
+       "w": 26
+      }
+     ],
+     "wires": [
+      [
+       "b-",
+       "a1"
+      ],
+      [
+       "a2",
+       "l1"
+      ],
+      [
+       "b+",
+       "b2"
+      ],
+      [
+       "b1",
+       "l2"
+      ]
+     ],
+     "answer": [
+      "a",
+      "b"
+     ],
+     "guess": {
+      "q": "Two switches on *one path*. How many must be closed?",
+      "a": [
+       "Just one",
+       "Both"
+      ],
+      "ok": 1
+     },
+     "say": "Try it! Tap the switches.",
+     "win": "Both closed. No gaps left!",
+     "after": "On *one path*, every switch must be closed. One gap stops it all."
+    }
+   ]
+  },
+  {
+   "id": "two",
+   "type": "lab",
+   "game": "circuit",
+   "at": "shrine",
+   "goal": "Try the side-by-side switches",
+   "help": "The next puzzle is at the shrine door too.",
+   "stamp": "logic",
+   "star": "few",
+   "levels": [
+    {
+     "kind": "switch",
+     "title": "Side by side",
+     "by": 86,
+     "lamps": [
+      {
+       "id": "l",
+       "x": 50,
+       "y": 22,
+       "w": 34
+      }
+     ],
+     "switches": [
+      {
+       "id": "a",
+       "x": 22,
+       "y": 46,
+       "w": 26
+      },
+      {
+       "id": "b",
+       "x": 22,
+       "y": 66,
+       "w": 26
+      }
+     ],
+     "wires": [
+      [
+       "b-",
+       "b1"
+      ],
+      [
+       "b1",
+       "a1"
+      ],
+      [
+       "b2",
+       "a2"
+      ],
+      [
+       "a2",
+       "l1"
+      ],
+      [
+       "b+",
+       "l2"
+      ]
+     ],
+     "goal": {
+      "on": [
+       "l"
+      ],
+      "closed": 1
+     },
+     "answer": [
+      "a"
+     ],
+     "say": "Now the switches are *side by side*. Light the lamp with *only one*.",
+     "win": "One was enough!",
+     "after": "There are *two paths*. If one is open, the sparks take the *other*."
+    }
+   ]
+  },
+  {
+   "id": "door",
+   "type": "lab",
+   "game": "circuit",
+   "at": "shrine",
+   "goal": "Open the magic door",
+   "help": "The last puzzle. Only one lamp must be lit!",
+   "star": "think",
+   "levels": [
+    {
+     "kind": "switch",
+     "title": "The magic door",
+     "by": 88,
+     "lamps": [
+      {
+       "id": "p",
+       "x": 50,
+       "y": 15,
+       "w": 26
+      },
+      {
+       "id": "q",
+       "x": 50,
+       "y": 45,
+       "w": 26
+      }
+     ],
+     "switches": [
+      {
+       "id": "m",
+       "x": 20,
+       "y": 66,
+       "w": 24
+      },
+      {
+       "id": "a",
+       "x": 80,
+       "y": 26,
+       "w": 24
+      },
+      {
+       "id": "b",
+       "x": 80,
+       "y": 56,
+       "w": 24
+      }
+     ],
+     "wires": [
+      [
+       "b-",
+       "m1"
+      ],
+      [
+       "m2",
+       "q1"
+      ],
+      [
+       "q1",
+       "p1"
+      ],
+      [
+       "p2",
+       "a1"
+      ],
+      [
+       "a2",
+       "b2"
+      ],
+      [
+       "q2",
+       "b1"
+      ],
+      [
+       "b2",
+       "b+"
+      ]
+     ],
+     "goal": {
+      "on": [
+       "p"
+      ],
+      "off": [
+       "q"
+      ]
+     },
+     "answer": [
+      "m",
+      "a"
+     ],
+     "door": {
+      "by": "p"
+     },
+     "say": "The door wants *only the top lamp* lit. Which switches?",
+     "win": "The door is *opening*!",
+     "after": "You followed the path in your head. That is what *engineers* do!"
+    }
+   ]
+  },
+  {
+   "id": "thanks",
+   "type": "talk",
+   "who": "miko",
+   "goal": "Talk to Shio",
+   "help": "Shio is right beside the door.",
+   "lines": [
+    [
+     "miko",
+     "It's open! Thank you, {name}."
+    ],
+    [
+     "miko",
+     "So a light switch at home is just a *gap in a loop*?"
+    ],
+    [
+     "pip",
+     "Yes! Click makes the gap. Clack *closes* it!"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 # Neko noodle quest
 
-A short learning game for children. A cat-eared apprentice explores, crafts, cooks and serves her way through a real process, step by step. The first quest is how cup noodles are made.
+A short learning game for children. A cat-eared apprentice explores a village and learns how real things work by building, testing and fixing them. Subjects so far: cooking (1 quest), electricity (4) and forces and motion (4).
 
 **Play:** https://alsapalat.github.io/e-learning-rpg/
 
@@ -26,6 +26,7 @@ There is no build step and nothing to install.
 |---|---|
 | `quests/` | The lessons, as JSON. See [docs/QUEST_FORMAT.md](docs/QUEST_FORMAT.md) |
 | `assets/` | Sprites, menu art and fonts |
+| `js/labs/` | Hands-on puzzles, one file each. `circuit.js` solves real circuits. `forces.js` has sleds, seesaws, ramps and chain machines |
 | `js/loader.js` | Loads everything before play starts |
 | `js/game.js` | Quest steps, minigames, crafting and rewards |
 | `js/engine.js`, `js/shaders.js` | WebGL 2 renderer and HD-2D effects |
@@ -34,7 +35,7 @@ There is no build step and nothing to install.
 
 ## Privacy
 
-There are no accounts, analytics or outside requests. The nickname and progress stay in the browser tab and are erased when it closes.
+There are no accounts, analytics or outside requests. The nickname and progress are saved only on the player's own device. "Start over" in the settings erases them. If read-aloud is turned on, the browser's own voice is used.
 
 ## Credits
 
