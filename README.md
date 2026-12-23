@@ -1,4 +1,4 @@
-# Neko noodle quest
+# Meow I know
 
 A short learning game for children. A cat-eared apprentice explores a village and learns how real things work by building, testing and fixing them. Subjects so far: cooking (1 quest), electricity (4) and forces and motion (4).
 
