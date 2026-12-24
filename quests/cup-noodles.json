@@ -13,7 +13,7 @@
     "kid":{"name":"Koto","x":16.2,"z":15.7,"dir":"s","stand":[15.1,16.1],"wander":[15.4,17.2],"idle":"Did you hear my riddle? It was a good one!"},
     "miko":{"name":"Shio","x":18.6,"z":13.6,"dir":"s","stand":[17.45,14.2],"idle":"The woods will change again next time."},
     "guest":{"name":"Grandpa Kuma","x":14.3,"z":16.8,"dir":"s","stand":[15.45,17.2],"idle":"I will tell everyone about your noodles!"},
-    "farmer":{"name":"Tago","x":29.2,"z":21.5,"dir":"e","stand":[28.1,21.3],"idle":"I grow rice here. Maybe you can help me one day!"},
+    "farmer":{"name":"Tago","x":31.9,"z":20.6,"dir":"s","stand":[33.05,21],"idle":"I grow rice here. Maybe you can help me one day!"},
     "tanuki":{"name":"Ponta"}
   },
 

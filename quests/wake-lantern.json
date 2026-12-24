@@ -69,12 +69,12 @@
   },
   "farmer": {
    "name": "Tago",
-   "x": 29.2,
-   "z": 21.5,
-   "dir": "e",
+   "x": 31.9,
+   "z": 20.6,
+   "dir": "s",
    "stand": [
-    28.1,
-    21.3
+    33.05,
+    21
    ],
    "idle": "That storm was a big one. My rice is fine, though."
   },

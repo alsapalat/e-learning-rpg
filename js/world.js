@@ -19,8 +19,10 @@ function quad(out,p,n,r,kind=0,ao=[1,1,1,1],u=[0,0,1,1],off=[0,0,0,0],sw=[0,0,0,
   const U0=(r.x+r.w*u[0])/AT,U1=(r.x+r.w*u[2])/AT,V0=(r.y+r.h*u[1])/AT,V1=(r.y+r.h*u[3])/AT,uv=[[U0,V1],[U1,V1],[U1,V0],[U0,V0]];
   for(const i of[0,1,2,0,2,3])out.push(...p[i],...n,...uv[i],off[i],sw[i],kind,ao[i]);
 }
+// only tall scenery turns see-through in front of the player; people, work tables and quest things stay solid
+const SEE=new Set(['pine','oak','oak2','peach','bamboo','parasol']);
 function card(out,x,y,z,name,sway=0,flip=0,sc=1){const r=R[name],w=r.w/PP/2*sc*r.k,h=r.h/PP*sc*r.k;
-  quad(out,[[x,y,z],[x,y,z],[x,y+h,z],[x,y+h,z]],[0,0,1],r,1,[.6,.6,1,1],flip?[1,0,0,1]:[0,0,1,1],[-w,w,w,-w],[0,0,sway,sway])}
+  quad(out,[[x,y,z],[x,y,z],[x,y+h,z],[x,y+h,z]],[0,0,1],r,SEE.has(name)?6:1,[.6,.6,1,1],flip?[1,0,0,1]:[0,0,1,1],[-w,w,w,-w],[0,0,sway,sway])}
 const Z=[0,0,1],X=[1,0,0],XN=[-1,0,0],Y=[0,1,0];
 function box(x0,x1,y0,y1,z0,z1,r,top=r,ao=.7){const u=[0,0,Math.min(1,x1-x0),Math.min(1,y1-y0)],a=[ao,ao,1,1];
   quad(V,[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],Z,r,0,a,u);

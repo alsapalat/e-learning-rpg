@@ -12,13 +12,13 @@ float shRaw(vec3 w){vec3 s=(uLVP*vec4(w,1)).xyz*.5+.5;if(any(lessThan(s,vec3(0))
 const SCENE_VS=HEAD+`
 layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec2 aU;layout(location=3)in vec4 aX;
 uniform mat4 uVP;uniform vec3 uRight;uniform float uT,uMir,uWL,uWind,uPad;
-out vec3 vW,vN;out vec2 vU;out float vA,vHalf;flat out int vK;
-void main(){vec3 p=aP;vK=int(aX.z+.5);if(vK==1||vK==4)p+=uRight*aX.x;
+out vec3 vW,vN;out vec2 vU;out float vA,vHalf;flat out int vK,vSee;
+void main(){vec3 p=aP;vK=int(aX.z+.5);vSee=0;if(vK==6){vK=1;vSee=1;}if(vK==1||vK==4)p+=uRight*aX.x;
 p.x+=(sin(uT*1.5+aP.x*.8+aP.z*.5)+.4*sin(uT*3.7+aP.x*2.))*aX.y*uWind;
 if(vK==5){vK=2;p.y-=(1.-uPad)*.3;}vW=p;vN=aN;vU=aU;vA=aX.w;vHalf=abs(aX.x);if(uMir>.5)p.y=2.*uWL-p.y;gl_Position=uVP*vec4(p,1);}`;
 const SHADOW_FS=HEAD+`in vec2 vU;flat in int vK;uniform sampler2D uA;void main(){if(vK>1||texture(uA,vU).a<.5)discard;}`;
 const SCENE_FS=HEAD+NOISE+SUN+`
-in vec3 vW,vN;in vec2 vU;in float vA,vHalf;flat in int vK;out vec4 o;
+in vec3 vW,vN;in vec2 vU;in float vA,vHalf;flat in int vK,vSee;out vec4 o;
 uniform sampler2D uA,uNm,uRf;uniform vec3 uSunC,uSky,uGnd,uFogC,uCam;uniform vec4 uLp[9];uniform vec3 uLc[9];
 uniform vec2 uRes;uniform vec4 uFleck;uniform vec4 uSee;uniform float uFlat,uMir,uWL,uLamp,uFogS,uFogD,uMist,uPad,fN,fS,fL,fR,fF,fA,uRfOn;
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}
@@ -34,7 +34,7 @@ void main(){
   // crisp-but-antialiased pixel sampling
   vec2 p=vU*2048.,s=floor(p+.5);p=s+clamp((p-s)/max(fwidth(p),1e-4),-.5,.5);vec2 u=p/2048.;
   vec4 t=texture(uA,u);if(t.a<.5)discard;
-  if(vK==1&&uMir<.5&&vW.z>uSee.z+.35&&vHalf>.7){vec2 g=floor(gl_FragCoord.xy/max(2.,uSee.w*.03));if(distance(gl_FragCoord.xy,uSee.xy)<uSee.w*(.85+.15*h21(g))&&mod(g.x+g.y,2.)<1.5*step(.0,1.))if(mod(g.x,2.)+mod(g.y,2.)>.5)discard;}a=lin(t.rgb);
+  if(vSee==1&&uMir<.5&&vW.z>uSee.z+.35){vec2 g=floor(gl_FragCoord.xy/max(2.,uSee.w*.03));if(distance(gl_FragCoord.xy,uSee.xy)<uSee.w*(.85+.15*h21(g))&&mod(g.x+g.y,2.)<1.5*step(.0,1.))if(mod(g.x,2.)+mod(g.y,2.)>.5)discard;}a=lin(t.rgb);
   if(uFlat>.5){o=vec4(a,1);return;}
   vec3 m=texture(uNm,u).xyz;em=m.z;vec2 q=(m.xy*2.-1.)*fN;
   vec3 T=normalize(cross(abs(N.y)>.95?vec3(0,0,-1):vec3(0,1,0),N)),B=cross(N,T);
